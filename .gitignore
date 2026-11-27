@@ -1,0 +1,44 @@
+# OS & editor junk
+.DS_Store
+Thumbs.db
+
+# Environment files & secrets (keep *.env.example tracked)
+.env
+.env.*
+!.env.example
+backend/.env
+backend/.env.*
+!backend/.env.example
+frontend/.env
+frontend/.env.*
+!frontend/.env.example
+
+# Python / Backend build & dev artifacts
+backend/.venv/
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+backend/*.db
+*.sqlite
+*.sqlite3
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Optional local bulk product seed CSV (kept out of Git & Vercel bundle)
+backend/data/india_seed.csv
+
+# Keep ingredient knowledge base & ML models tracked
+!backend/data/ingredients_db.csv
+!backend/app/ml/models/*.joblib
+
+# Node / Frontend build artifacts
+frontend/node_modules/
+frontend/dist/
+frontend/dist-ssr/
+
+# Local Vercel CLI link state
+.vercel/
