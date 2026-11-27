@@ -47,7 +47,10 @@ def do_run_migrations(connection) -> None:
 
 async def run_async_migrations() -> None:
     connect_args = (
-        {"statement_cache_size": 0}
+        {
+            "statement_cache_size": 0,
+            "prepared_statement_cache_size": 0,
+        }
         if DATABASE_URL.startswith("postgresql+asyncpg://")
         else {}
     )

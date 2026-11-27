@@ -25,10 +25,13 @@ def build_engine(url_override: str | None = None) -> AsyncEngine:
             echo=False,
         )
 
-    # PostgreSQL — tight pool + disabled prepared-statement cache for Neon/Supabase PgBouncer
+    # PostgreSQL — tight pool + disabled statement caches for Supabase/Neon PgBouncer
     return create_async_engine(
         url,
-        connect_args={"statement_cache_size": 0},
+        connect_args={
+            "statement_cache_size": 0,
+            "prepared_statement_cache_size": 0,
+        },
         pool_size=2,
         max_overflow=0,
         pool_pre_ping=True,

@@ -30,10 +30,23 @@ def test_vercel_env_uses_writable_tmp_sqlite_and_trusts_vercel_hosts(
     assert "https://nutriaudit.vercel.app" in settings.cors_origins
 
 
-def test_build_engine_disables_statement_cache_for_postgres() -> None:
-    pg_engine = build_engine("postgresql+asyncpg://user:pass@localhost:5432/nutriaudit")
-    try:
-        assert pg_engine.dialect.name == "postgresql"
-        assert pg_engine.url.drivername == "postgresql+asyncpg"
-    finally:
-        pg_engine.sync_engine.dispose()
+def test_build_engine_disables_statement_cache_for_postgres(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    captured: dict[str, object] = {}
+
+    def fake_create_async_engine(url: str, **kwargs: object) -> object:
+        captured["url"] = url
+        captured.update(kwargs)
+        return object()
+
+    monkeypatch.setattr("app.db.engine.create_async_engine", fake_create_async_engine)
+    build_engine("postgresql+asyncpg://user:pass@aws-0-ap-south-1.pooler.supabase.com:6543/postgres")
+
+    assert captured["connect_args"] == {
+        "statement_cache_size": 0,
+        "prepared_statement_cache_size": 0,
+    }
+    assert captured["pool_size"] == 2
+    assert captured["max_overflow"] == 0
+    assert captured["pool_pre_ping"] is True
