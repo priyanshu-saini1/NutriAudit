@@ -22,14 +22,6 @@ export interface ProductDetail extends ProductStub {
   labels_tags: string[];
 }
 
-export interface SearchResponse {
-  results: ProductStub[];
-  total: number;
-  page: number;
-  from_cache: boolean;
-  live_fallback_used: boolean;
-}
-
 export interface NOVAResult {
   group: NOVAGroup;
   label: string;

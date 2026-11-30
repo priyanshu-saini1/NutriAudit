@@ -9,7 +9,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 
 class ProductStub(BaseModel):
-    """Minimal product info returned in search results."""
+    """Base product identity fields."""
 
     model_config = ConfigDict(from_attributes=True)
 
@@ -29,17 +29,6 @@ class ProductDetail(ProductStub):
     nutriments: dict[str, Any] = Field(default_factory=dict)
     allergens_tags: list[str] = Field(default_factory=list)
     labels_tags: list[str] = Field(default_factory=list)
-
-
-# ── Search ────────────────────────────────────────────────────────────────────
-
-
-class SearchResponse(BaseModel):
-    results: list[ProductStub]
-    total: int
-    page: int
-    from_cache: bool
-    live_fallback_used: bool = False
 
 
 # ── Audit ─────────────────────────────────────────────────────────────────────

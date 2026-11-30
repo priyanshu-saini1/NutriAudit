@@ -2,7 +2,6 @@ import type {
   AuditResult,
   HealthResponse,
   ProductDetail,
-  SearchResponse,
 } from '@/types/audit';
 
 const RAW_BASE = (import.meta.env.VITE_API_URL as string | undefined) ?? '';
@@ -52,21 +51,6 @@ async function requestJson<T>(path: string, init?: RequestInit): Promise<T> {
 
 export function fetchHealth(): Promise<HealthResponse> {
   return requestJson<HealthResponse>('/api/v1/health');
-}
-
-export function searchProducts(params: {
-  query: string;
-  page?: number;
-  live?: boolean;
-  forceLive?: boolean;
-}): Promise<SearchResponse> {
-  const searchParams = new URLSearchParams({
-    q: params.query.trim(),
-    page: String(params.page ?? 1),
-    live: params.live ? '1' : '0',
-    force_live: params.forceLive ? '1' : '0',
-  });
-  return requestJson<SearchResponse>(`/api/v1/audit/search?${searchParams.toString()}`);
 }
 
 export function fetchProductByBarcode(barcode: string): Promise<ProductDetail> {

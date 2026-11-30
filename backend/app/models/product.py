@@ -69,21 +69,3 @@ class AuditCache(Base):
         server_default=func.now(),
     )
 
-
-class SearchCache(Base):
-    """
-    Stores recent search result stubs keyed by query hash.
-    TTL enforced in application layer (1 hour).
-    """
-
-    __tablename__ = "search_cache"
-
-    query_hash: Mapped[str] = mapped_column(String(64), primary_key=True)
-    query_text: Mapped[str] = mapped_column(Text, nullable=False)
-    page: Mapped[int] = mapped_column(SmallInteger, default=1)
-    result_json: Mapped[list] = mapped_column(JSON, nullable=False)
-    created_at: Mapped[datetime.datetime] = mapped_column(
-        DateTime(timezone=True),
-        nullable=False,
-        server_default=func.now(),
-    )

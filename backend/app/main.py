@@ -11,7 +11,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from slowapi import _rate_limit_exceeded_handler
 from slowapi.errors import RateLimitExceeded
 
-from app.api.routes import audit, barcode, health, search
+from app.api.routes import audit, barcode, health
 from app.config import get_settings
 from app.db.engine import engine
 from app.limiter import limiter
@@ -66,7 +66,6 @@ def create_app() -> FastAPI:
     )
 
     application.include_router(health.router, prefix="/api/v1", tags=["health"])
-    application.include_router(search.router, prefix="/api/v1/audit", tags=["search"])
     application.include_router(barcode.router, prefix="/api/v1/audit", tags=["barcode"])
     application.include_router(audit.router, prefix="/api/v1/audit", tags=["audit"])
 

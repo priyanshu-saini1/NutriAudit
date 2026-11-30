@@ -17,15 +17,15 @@ function renderHome() {
 }
 
 describe('HomePage strict input scope', () => {
-  it('renders ONLY the 4 allowed lookup tabs and never demo samples or ingredient textarea', () => {
+  it('renders ONLY Barcode Number and Camera Scan tabs with removed modes absent', () => {
     renderHome();
 
-    expect(screen.getByRole('tab', { name: /Search Product/i })).toBeInTheDocument();
     expect(screen.getByRole('tab', { name: /Barcode Number/i })).toBeInTheDocument();
     expect(screen.getByRole('tab', { name: /Camera Scan/i })).toBeInTheDocument();
-    expect(screen.getByRole('tab', { name: /Upload Photo/i })).toBeInTheDocument();
 
-    // Verify banned surfaces are completely absent
+    // Verify removed/banned surfaces are completely absent
+    expect(screen.queryByRole('tab', { name: /Search Product/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole('tab', { name: /Upload Photo/i })).not.toBeInTheDocument();
     expect(screen.queryByRole('textbox', { name: /ingredients/i })).not.toBeInTheDocument();
     expect(screen.queryByText(/Demo Samples/i)).not.toBeInTheDocument();
   });
@@ -33,7 +33,6 @@ describe('HomePage strict input scope', () => {
   it('validates numeric barcode format in Barcode Number tab', () => {
     renderHome();
 
-    fireEvent.click(screen.getByRole('tab', { name: /Barcode Number/i }));
     const input = screen.getByLabelText(/EAN \/ UPC Barcode Number/i);
     fireEvent.change(input, { target: { value: '123' } });
     fireEvent.click(screen.getByRole('button', { name: /Audit Barcode/i }));

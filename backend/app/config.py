@@ -72,8 +72,7 @@ class Settings(BaseSettings):
     off_india_base_url: str = Field(default="https://in.openfoodfacts.org")
     off_world_base_url: str = Field(default="https://world.openfoodfacts.org")
 
-    # Rate limits (requests per minute)
-    off_search_rpm: int = Field(default=10)
+    # Rate limit (requests per minute)
     off_product_rpm: int = Field(default=15)
 
     # Seed CSV

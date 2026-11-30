@@ -29,7 +29,7 @@ export function AppShell({ children, isWarmingBackend = false }: AppShellProps) 
             (ODbL). Thresholds aligned with FSSAI &amp; EU FIC 1169/2011.
           </p>
           <p className="font-mono text-[11px]">
-            Barcode images decoded locally on-device.
+            Camera barcode scans decoded locally on-device.
           </p>
         </div>
       </footer>

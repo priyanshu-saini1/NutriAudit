@@ -36,7 +36,7 @@ async def audit_product(
     if product is None:
         raise HTTPException(
             status_code=404,
-            detail=f"Product {body.barcode} not found. Try searching by name first.",
+            detail=f"Product {body.barcode} not found in local catalog or Open Food Facts.",
         )
 
     if not product.ingredients_text or len(product.ingredients_text.strip()) < 10:

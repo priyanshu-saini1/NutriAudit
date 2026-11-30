@@ -78,7 +78,7 @@ export function AuditPage() {
               className="mt-4 inline-flex items-center gap-1.5 rounded-md bg-[#1A1A2E] px-4 py-2 text-xs font-medium text-white hover:bg-[#2A2A48]"
             >
               <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-              Search or Scan Another Product
+              Scan or Enter Another Barcode
             </Link>
           </div>
         </div>

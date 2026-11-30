@@ -6,7 +6,7 @@ export function NotFoundPage() {
       <p className="font-mono text-xs font-bold uppercase tracking-widest text-[#525B6B]">404</p>
       <h1 className="mt-2 text-lg font-bold text-[#1A1A2E]">Page Not Found</h1>
       <p className="mt-1 text-xs text-[#525B6B]">
-        Return to product search or barcode scan to audit a packaged food.
+        Return to barcode entry or camera scan to audit a packaged food.
       </p>
       <Link
         to="/"

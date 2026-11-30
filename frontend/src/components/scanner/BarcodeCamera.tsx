@@ -60,7 +60,7 @@ export function BarcodeCamera() {
       stopStream();
       setCameraState('denied');
       setCameraMessage(
-        'Camera permission denied or device unavailable. Use Native Camera Capture or Upload Photo.',
+        'Camera permission denied or device unavailable. Use Native Rear Camera (Autofocus) below or enter the barcode manually.',
       );
     }
   }, [reset, stopStream]);
