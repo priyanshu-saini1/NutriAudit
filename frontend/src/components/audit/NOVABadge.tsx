@@ -39,7 +39,9 @@ export function NOVABadge({ nova, compact = false }: NOVABadgeProps) {
             <ShieldCheck className={`mt-0.5 h-5 w-5 shrink-0 ${meta.badgeText}`} aria-hidden="true" />
           )}
           <div>
-            <h2 className={`text-sm font-bold tracking-tight ${meta.badgeText}`}>{meta.title}</h2>
+            <h2 className={`text-balance text-sm font-bold tracking-tight ${meta.badgeText}`}>
+              {meta.title}
+            </h2>
             <p className={`mt-1 text-xs leading-relaxed ${meta.badgeText}`}>{meta.summary}</p>
           </div>
         </div>

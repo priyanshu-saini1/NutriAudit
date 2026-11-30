@@ -113,9 +113,11 @@ export function RealitySummaryCard({ reality }: RealitySummaryCardProps) {
           {reality.top_ingredients.length > 0 ? (
             <ol className="mt-1 space-y-0.5 text-xs text-[#1A1A2E]">
               {reality.top_ingredients.map((item, idx) => (
-                <li key={`${idx}-${item}`} className="flex items-baseline gap-1.5 truncate">
-                  <span className="font-mono text-[10px] font-bold text-[#6B7280]">{idx + 1}.</span>
-                  <span className="truncate font-medium">{item}</span>
+                <li key={`${idx}-${item}`} className="flex items-baseline gap-1.5">
+                  <span className="shrink-0 font-mono text-[10px] font-bold text-[#6B7280]">
+                    {idx + 1}.
+                  </span>
+                  <span className="min-w-0 break-words font-medium leading-snug">{item}</span>
                 </li>
               ))}
             </ol>
