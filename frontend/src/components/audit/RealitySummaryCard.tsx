@@ -86,7 +86,7 @@ export function RealitySummaryCard({ reality }: RealitySummaryCardProps) {
               {reality.verdict_label}
             </span>
           </div>
-          <p className="text-xs font-medium text-[#1A1A2E]">{reality.verdict_reason}</p>
+          <p className="text-xs font-medium text-[#282B42]">{reality.verdict_reason}</p>
         </div>
 
         {/* Sugar Teaspoon Count */}
@@ -99,7 +99,7 @@ export function RealitySummaryCard({ reality }: RealitySummaryCardProps) {
               {reality.sugar_teaspoons !== null ? `${reality.sugar_teaspoons.toFixed(1)}` : '—'}
             </span>
             {reality.sugar_teaspoons !== null && (
-              <span className="text-xs font-semibold text-[#1A1A2E]">tsp</span>
+              <span className="text-xs font-semibold text-[#282B42]">tsp</span>
             )}
           </div>
           <span className="block text-[10px] text-[#525B6B]">1 tsp = 4 g sugar</span>
@@ -111,7 +111,7 @@ export function RealitySummaryCard({ reality }: RealitySummaryCardProps) {
             Top 3 Ingredients (By Weight)
           </span>
           {reality.top_ingredients.length > 0 ? (
-            <ol className="mt-1 space-y-0.5 text-xs text-[#1A1A2E]">
+            <ol className="mt-1 space-y-0.5 text-xs text-[#282B42]">
               {reality.top_ingredients.map((item, idx) => (
                 <li key={`${idx}-${item}`} className="flex items-baseline gap-1.5">
                   <span className="shrink-0 font-mono text-[10px] font-bold text-[#6B7280]">

@@ -10,11 +10,11 @@ export function AdditiveRow({ additive }: AdditiveRowProps) {
 
   return (
     <tr className="border-t border-[#E5E7EB] align-top">
-      <td className="whitespace-nowrap py-2.5 pr-3 font-mono text-xs font-semibold text-[#1A1A2E]">
+      <td className="whitespace-nowrap py-2.5 pr-3 font-mono text-xs font-semibold text-[#282B42]">
         {additive.ins}
       </td>
       <td className="py-2.5 pr-3">
-        <div className="text-xs font-semibold text-[#1A1A2E]">{additive.name}</div>
+        <div className="text-xs font-semibold text-[#282B42]">{additive.name}</div>
         <div className="mt-0.5 text-[11px] text-[#525B6B]">{additive.function}</div>
         {additive.note && (
           <p className="mt-1 text-[11px] leading-snug text-[#525B6B]">{additive.note}</p>

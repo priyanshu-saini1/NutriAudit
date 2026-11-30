@@ -38,6 +38,7 @@ if str(BACKEND_DIR) not in sys.path:
 
 from app.config import get_settings  # noqa: E402
 from app.db.engine import engine  # noqa: E402
+from app.ml.product_reality import sanitize_label_text  # noqa: E402
 from app.models.product import Base  # noqa: E402
 
 logging.basicConfig(level=logging.INFO, format="%(levelname)s: %(message)s")
@@ -191,17 +192,18 @@ async def run_seed(
         for row in reader:
             total += 1
             barcode = (row.get(header_map["barcode"]) or "").strip()
-            product_name = (row.get(header_map["product_name"]) or "").strip()
-            ingredients = (row.get(header_map["ingredients_text"]) or "").strip()
+            product_name = sanitize_label_text(row.get(header_map["product_name"]))
+            ingredients = sanitize_label_text(row.get(header_map["ingredients_text"]))
 
             if not barcode or not product_name or len(ingredients) < MIN_INGREDIENTS_LEN:
                 skipped += 1
                 continue
 
+            raw_brands = sanitize_label_text(row.get(header_map.get("brands", "")))
             row_payload = {
                 "barcode": barcode[:20],
                 "product_name": product_name,
-                "brands": (row.get(header_map.get("brands", "")) or "").strip() or None,
+                "brands": raw_brands or None,
                 "ingredients_text": ingredients,
                 "category_tag": (row.get(header_map.get("category_tag", "")) or "").strip() or None,
                 "image_url": (row.get(header_map.get("image_url", "")) or "").strip() or None,

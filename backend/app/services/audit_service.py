@@ -18,10 +18,11 @@ from app.ml.nova_classifier import classify_nova
 from app.ml.product_reality import build_reality_summary
 from app.ml.sugar_scanner import scan_sugars
 from app.models.product import AuditCache, ProductCache
-from app.models.schemas import AuditResult, MacroProfile, ProductDetail
+from app.models.schemas import AuditResult, MacroProfile
+from app.services.cache import to_sanitized_product_detail
 
 logger = logging.getLogger(__name__)
-AUDIT_SCHEMA_VERSION = 3
+AUDIT_SCHEMA_VERSION = 4
 
 
 def _is_audit_fresh(audit_created: datetime.datetime, product_cached: datetime.datetime) -> bool:
@@ -52,10 +53,12 @@ async def run_audit(product: ProductCache, session: AsyncSession) -> AuditResult
     ):
         return AuditResult.model_validate(cached_row.audit_json)
 
-    ingredients = product.ingredients_text or ""
-    nutriments = product.nutriments or {}
-    allergens_tags = product.allergens_tags or []
-    labels_tags = product.labels_tags or []
+    sanitized_product = to_sanitized_product_detail(product)
+    ingredients = sanitized_product.ingredients_text or ""
+    product_name = sanitized_product.product_name
+    nutriments = sanitized_product.nutriments or {}
+    allergens_tags = sanitized_product.allergens_tags or []
+    labels_tags = sanitized_product.labels_tags or []
 
     nova = classify_nova(ingredients, nutriments)
     sugars = scan_sugars(ingredients, nutriments)
@@ -64,13 +67,13 @@ async def run_audit(product: ProductCache, session: AsyncSession) -> AuditResult
     claims = validate_claims(
         nutriments=nutriments,
         ingredients_text=ingredients,
-        product_name=product.product_name,
+        product_name=product_name,
         labels_tags=labels_tags,
     )
     macros = _build_macro_profile(nutriments)
     reality = build_reality_summary(
-        product_name=product.product_name,
-        category_tag=product.category_tag,
+        product_name=product_name,
+        category_tag=sanitized_product.category_tag,
         ingredients_text=ingredients,
         nutriments=nutriments,
         nova_group=nova.group,
@@ -83,10 +86,11 @@ async def run_audit(product: ProductCache, session: AsyncSession) -> AuditResult
     # Persist derived NOVA group back to product_cache if unset
     if product.nova_group is None:
         product.nova_group = nova.group
+        sanitized_product = sanitized_product.model_copy(update={"nova_group": nova.group})
 
     result = AuditResult(
         schema_version=AUDIT_SCHEMA_VERSION,
-        product=ProductDetail.model_validate(product),
+        product=sanitized_product,
         reality=reality,
         nova=nova,
         sugars=sugars,

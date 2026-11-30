@@ -10,11 +10,11 @@ export function Header({ isWarmingBackend = false }: HeaderProps) {
     <header className="border-b border-[#E5E7EB] bg-white/95 backdrop-blur-xs sticky top-0 z-30">
       <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-3.5 sm:px-6">
         <Link to="/" className="group flex items-center gap-3 focus:outline-none">
-          <div className="flex h-9 w-9 items-center justify-center rounded-md border border-[#1A1A2E] bg-[#1A1A2E] text-white transition-transform group-hover:scale-[1.02]">
+          <div className="flex h-9 w-9 items-center justify-center rounded-md border border-[#282B42] bg-[#282B42] text-white transition-transform group-hover:scale-[1.02]">
             <FlaskConical className="h-4 w-4" aria-hidden="true" />
           </div>
           <div>
-            <span className="text-base font-bold tracking-tight text-[#1A1A2E]">
+            <span className="font-display text-base font-bold tracking-tight text-[#282B42]">
               NutriAudit
             </span>
             <p className="text-xs text-[#525B6B]">

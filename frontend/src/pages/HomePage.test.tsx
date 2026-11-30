@@ -28,6 +28,7 @@ describe('HomePage strict input scope', () => {
     expect(screen.queryByRole('tab', { name: /Upload Photo/i })).not.toBeInTheDocument();
     expect(screen.queryByRole('textbox', { name: /ingredients/i })).not.toBeInTheDocument();
     expect(screen.queryByText(/Demo Samples/i)).not.toBeInTheDocument();
+    expect(screen.getByText(/Five Forensic Label Checks/i)).toBeInTheDocument();
   });
 
   it('validates numeric barcode format in Barcode Number tab', () => {

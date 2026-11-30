@@ -89,7 +89,7 @@ class RealitySummary(BaseModel):
 
 
 class AuditResult(BaseModel):
-    schema_version: int = 3
+    schema_version: int = 4
     product: ProductDetail
     reality: RealitySummary
     nova: NOVAResult

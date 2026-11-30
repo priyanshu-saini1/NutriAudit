@@ -9,9 +9,9 @@ type AppShellProps = {
 
 export function AppShell({ children, isWarmingBackend = false }: AppShellProps) {
   return (
-    <div className="flex min-h-screen flex-col bg-white text-[#1A1A2E]">
+    <div className="flex min-h-screen flex-col bg-white text-[#282B42]">
       <Header isWarmingBackend={isWarmingBackend} />
-      <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-6 sm:px-6 sm:py-8">
+      <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col px-4 py-6 sm:px-6 sm:py-8">
         {children}
       </main>
       <footer className="border-t border-[#E5E7EB] bg-[#F8F9FA]">
@@ -22,7 +22,7 @@ export function AppShell({ children, isWarmingBackend = false }: AppShellProps) 
               href="https://in.openfoodfacts.org"
               target="_blank"
               rel="noreferrer"
-              className="underline decoration-[#D1D5DB] underline-offset-2 hover:text-[#1A1A2E]"
+              className="underline decoration-[#D1D5DB] underline-offset-2 hover:text-[#282B42]"
             >
               Open Food Facts India
             </a>{' '}

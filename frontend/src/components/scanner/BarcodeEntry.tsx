@@ -47,12 +47,12 @@ export function BarcodeEntry() {
               }}
               placeholder="8901058000290"
               aria-describedby="barcode-entry-help"
-              className="h-11 w-full rounded-md border border-[#D1D5DB] bg-white pl-10 pr-3 font-mono text-sm tabular-nums text-[#1A1A2E] placeholder:text-[#9CA3AF] focus:border-[#1A1A2E] focus:outline-none focus:ring-2 focus:ring-[#1A1A2E]/10"
+              className="h-11 w-full rounded-md border border-[#D1D5DB] bg-white pl-10 pr-3 font-mono text-sm tabular-nums text-[#282B42] placeholder:text-[#9CA3AF] focus:border-[#282B42] focus:outline-none focus:ring-2 focus:ring-[#282B42]/10"
             />
           </div>
           <button
             type="submit"
-            className="inline-flex h-11 items-center justify-center rounded-md bg-[#1A1A2E] px-5 text-sm font-medium text-white transition-colors hover:bg-[#2A2A48]"
+            className="inline-flex h-11 items-center justify-center rounded-md bg-[#282B42] px-5 text-sm font-medium text-white transition-colors hover:bg-[#363A59]"
           >
             Audit Barcode
           </button>

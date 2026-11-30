@@ -57,7 +57,7 @@ export const NOVA_META: Readonly<
     accentHex: '#F59E0B',
   },
   4: {
-    title: 'NOVA 4 · Ultra-Processed Formulation',
+    title: 'NOVA 4 · Ultra-Processed',
     summary: 'Contains industrial additives, flavourings, isolates, or cosmetic texturizers.',
     badgeBg: 'bg-red-50',
     badgeText: 'text-red-800',

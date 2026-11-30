@@ -45,7 +45,7 @@ export function SugarAliasAlert({ sugars, unitBasis, sugarSeverity }: SugarAlias
                   {sugars.aliases_found.map((alias) => (
                     <span
                       key={alias}
-                      className="rounded border border-red-300 bg-white px-2 py-0.5 font-mono text-[11px] font-medium text-[#1A1A2E]"
+                      className="rounded border border-red-300 bg-white px-2 py-0.5 font-mono text-[11px] font-medium text-[#282B42]"
                     >
                       {alias}
                     </span>
@@ -76,7 +76,7 @@ export function SugarAliasAlert({ sugars, unitBasis, sugarSeverity }: SugarAlias
                   {sugars.aliases_found.map((alias) => (
                     <span
                       key={alias}
-                      className="rounded border border-amber-300 bg-white px-2 py-0.5 font-mono text-[11px] font-medium text-[#1A1A2E]"
+                      className="rounded border border-amber-300 bg-white px-2 py-0.5 font-mono text-[11px] font-medium text-[#282B42]"
                     >
                       {alias}
                     </span>

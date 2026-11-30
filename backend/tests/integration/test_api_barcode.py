@@ -140,3 +140,29 @@ class TestBarcodeEndpoint:
         assert resp.status_code == 200
         assert in_route.called
         assert resp.json()["product_name"] == "Refreshed Product Name"
+
+    @pytest.mark.asyncio
+    async def test_lookup_sanitizes_whitespace_fallback_for_cached_product(
+        self,
+        client: AsyncClient,
+        db_session: AsyncSession,
+    ):
+        db_session.add(
+            ProductCache(
+                barcode="8901111000999",
+                product_name="   ",
+                brands="   ",
+                ingredients_text="Sugar &amp; water",
+                nutriments={},
+                source="seed",
+                cached_at=datetime.datetime.now(tz=datetime.UTC),
+            )
+        )
+        await db_session.commit()
+
+        resp = await client.get("/api/v1/audit/barcode/8901111000999")
+        assert resp.status_code == 200
+        body = resp.json()
+        assert body["product_name"] == "Product 8901111000999"
+        assert body["brands"] is None
+        assert body["ingredients_text"] == "Sugar & water"

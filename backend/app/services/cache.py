@@ -15,7 +15,9 @@ from typing import Any
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.ml.product_reality import sanitize_label_text
 from app.models.product import ProductCache
+from app.models.schemas import ProductDetail
 from app.services.off_client import OFFClient
 
 logger = logging.getLogger(__name__)
@@ -104,6 +106,24 @@ async def get_or_fetch_product(
     return await upsert_product(barcode, product_data, source, session)
 
 
+def to_sanitized_product_detail(product: ProductCache) -> ProductDetail:
+    """Return an immutable ProductDetail with decoded HTML entities and normalized spacing."""
+    detail = ProductDetail.model_validate(product)
+    clean_name = sanitize_label_text(product.product_name) or f"Product {product.barcode}"
+    clean_brands = (sanitize_label_text(product.brands) or None) if product.brands else None
+    return detail.model_copy(
+        update={
+            "product_name": clean_name,
+            "brands": clean_brands,
+            "ingredients_text": (
+                sanitize_label_text(product.ingredients_text)
+                if product.ingredients_text is not None
+                else None
+            ),
+        }
+    )
+
+
 async def upsert_product(
     barcode: str,
     data: dict[str, Any],
@@ -119,13 +139,17 @@ async def upsert_product(
         )
     )
 
+    raw_name = data.get("product_name") or data.get("product_name_en") or f"Product {barcode}"
+    raw_brands = data.get("brands")
+    raw_ingredients = data.get("ingredients_text")
+
     values: dict[str, Any] = {
         "barcode": barcode,
-        "product_name": (
-            data.get("product_name") or data.get("product_name_en") or f"Product {barcode}"
+        "product_name": sanitize_label_text(raw_name) or f"Product {barcode}",
+        "brands": sanitize_label_text(raw_brands) or None if raw_brands else None,
+        "ingredients_text": (
+            sanitize_label_text(raw_ingredients) if raw_ingredients is not None else None
         ),
-        "brands": data.get("brands"),
-        "ingredients_text": data.get("ingredients_text"),
         "category_tag": category_tag,
         "image_url": data.get("image_url") or data.get("image_front_url"),
         "nutriments": normalize_nutriments(data.get("nutriments")),

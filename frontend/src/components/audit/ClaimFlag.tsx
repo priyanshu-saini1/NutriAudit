@@ -34,7 +34,7 @@ export function ClaimFlag({ item }: ClaimFlagProps) {
   return (
     <div className={`rounded border p-3 ${style.container}`}>
       <div className="flex items-center justify-between gap-2">
-        <div className="flex items-center gap-1.5 text-xs font-semibold text-[#1A1A2E]">
+        <div className="flex items-center gap-1.5 text-xs font-semibold text-[#282B42]">
           <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
           <span>&ldquo;{item.claim}&rdquo;</span>
         </div>

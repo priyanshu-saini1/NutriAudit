@@ -10,6 +10,7 @@ Reality summary engine:
 from __future__ import annotations
 
 import contextlib
+import html
 import re
 from typing import Any, Literal
 
@@ -21,11 +22,61 @@ Severity = Literal["none", "medium", "high"]
 Verdict = Literal["avoid", "limit", "clean"]
 VegStatus = Literal["veg", "non_veg"]
 
+_BROKEN_ENTITY_RE = re.compile(r"&(quot|amp|apos|lt|gt)(?![A-Za-z0-9#;])", re.IGNORECASE)
+_ENTITY_REPLACEMENTS: dict[str, str] = {
+    "quot": '"',
+    "amp": "&",
+    "apos": "'",
+    "lt": "<",
+    "gt": ">",
+}
+
 _SOLID_EXCLUSIONS = re.compile(
-    r"\b(?:powder|mix|granules|instant\s+mix|biscuit|cookie|cake|chocolate|candy|"
-    r"ice[\s-]+cream|gelato|frozen|noodle|chips|wafer|bar|cereal|oats|jam|"
-    r"sauce|ketchup|spread|butter|cheese|paneer|yogurt|curd|rusk|bread|flour|"
-    r"beverage[\s-]+preparations)\b",
+    r"\b(?:powders?|mix(?:es)?|granules?|instant\s+mix(?:es)?|"
+    r"biscuits?|cookies?|cakes?|shortcakes?|pastries|pancakes?|waffles?|"
+    r"chocolates?|cand(?:y|ies)|ice[\s-]+creams?|gelatos?|frozen|"
+    r"noodles?|pasta|vermicelli|macaroni|chips?|crisps?|potatoes?|fries|"
+    r"snacks?|namkeen|bhujia|sev|makhana|puff(?:s|corn)?|crackers?|wafers?|"
+    r"bars?|cereals?|muesli|granola|oats|jams?|sauces?|ketchup|"
+    r"spreads?|butters?|cheeses?|paneer|yogurts?|curds?|rusks?|breads?|flours?|"
+    r"shrikhand|desserts?|sweets?|mithai|dry[\s-]+fruits?|raisins?|"
+    r"seasonings?|entrees?|pizzas?|sandwiches?|soups?|"
+    r"baking\s+soda|bicarbonates?\s+of\s+soda|beverage[\s-]+preparations?)\b",
+    re.IGNORECASE,
+)
+
+# Pantry spices and seeds can appear in beverage names (e.g. Masala Chaas, Basil Seed Drink),
+# so check them only after explicit beverage tags/names fail.
+_PANTRY_DRY_EXCLUSIONS = re.compile(r"\b(?:masalas?|spices?|blended\s+spices|seeds?)\b", re.I)
+
+_DRY_TEA_EXCLUSION = re.compile(r"\b(?:green|black|herbal|tulsi|assam|darjeeling)\s+teas?\b", re.I)
+
+_UMBRELLA_TAGS = re.compile(
+    r"\b(?:en:)?(?:plant-based-foods-and-beverages|plant-based foods and beverages|"
+    r"foods-and-beverages|plant-based-foods|groceries|unknown)\b",
+    re.IGNORECASE,
+)
+
+_FOOTNOTE_TAIL_RE = re.compile(
+    r"(?:^|[.\n;])\s*(?:"
+    r"to know the specific\b|"
+    r"match the symbol\b|"
+    r"as flavouring agents?\b|"
+    r"used as (?:a )?(?:natural )?flavouring\b|"
+    r"contains added flavours?\b|"
+    r"(?:allergen|allergy)\s*(?:advice|information|warning|note)\b|"
+    r"manufactured by\b|"
+    r"for batch\b|"
+    r"\*\s*as flavouring\b|"
+    r"\*\s*certified organic(?:\s+ingredients?)?\.?$"
+    r")",
+    re.IGNORECASE,
+)
+
+_SKIP_TOP_TOKEN_RE = re.compile(
+    r"^(?:as flavouring|used as|to know|match the symbol|allergen|allergy|contains added|"
+    r"contains\s+(?:onion|soy|milk|wheat|nuts|sulphite)|manufactured by|"
+    r"certified organic(?:\s+ingredients?)?$)",
     re.IGNORECASE,
 )
 
@@ -62,10 +113,142 @@ _AMBIGUOUS_ANIMAL_ADDITIVES = re.compile(
 )
 
 
+def sanitize_label_text(raw: str | None) -> str:
+    """Decode standard and broken HTML entities and normalize whitespace without mutation."""
+    if not raw:
+        return ""
+    fixed_broken = _BROKEN_ENTITY_RE.sub(
+        lambda m: _ENTITY_REPLACEMENTS[m.group(1).lower()],
+        raw,
+    )
+    decoded = html.unescape(fixed_broken)
+    if decoded.count('"') % 2 == 1:
+        decoded = re.sub(r'(?<=[A-Za-z)\s])"(?=[.,;]|$)', "", decoded)
+    return re.sub(r"\s+", " ", decoded).strip()
+
+
+def _trim_footnote_tail(text: str) -> str:
+    """Cut trailing packaging/batch/allergen footnote clauses after top-level sentence breaks."""
+    depth = 0
+    for idx, ch in enumerate(text):
+        if ch in "([":
+            depth += 1
+        elif ch in ")]":
+            depth = max(0, depth - 1)
+        elif depth == 0 and ch in ".\n;":
+            match = _FOOTNOTE_TAIL_RE.match(text[idx:])
+            if match is not None:
+                return text[:idx].strip()
+    return text
+
+
+def _split_top_level_sentences(text: str) -> list[str]:
+    """Split on top-level commas, semicolons, and period-separated ingredient phrases."""
+    items: list[str] = []
+    current: list[str] = []
+    depth = 0
+
+    for idx, ch in enumerate(text):
+        if ch in "([":
+            depth += 1
+            current.append(ch)
+        elif ch in ")]":
+            depth = max(0, depth - 1)
+            current.append(ch)
+        elif depth == 0 and ch in ",;":
+            tok = "".join(current).strip()
+            if tok:
+                items.append(tok)
+            current = []
+        elif depth == 0 and ch == ".":
+            prev_ch = text[idx - 1] if idx > 0 else ""
+            rest = text[idx + 1 :]
+            stripped_rest = rest.lstrip()
+            is_period_sep = (
+                bool(rest)
+                and rest[0].isspace()
+                and not prev_ch.isdigit()
+                and bool(stripped_rest)
+                and (stripped_rest[0].isupper() or stripped_rest[0] in "*\"'([")
+            )
+            if is_period_sep:
+                tok = "".join(current).strip()
+                if tok:
+                    items.append(tok)
+                current = []
+            else:
+                current.append(ch)
+        else:
+            current.append(ch)
+
+    tail = "".join(current).strip()
+    if tail:
+        items.append(tail)
+    return items
+
+
+def _strip_verbose_parens(token: str) -> str:
+    """Keep concise parentheticals like (19.5%) or (407, 466, 415); drop nested or long walls."""
+    out: list[str] = []
+    idx = 0
+    n = len(token)
+
+    while idx < n:
+        ch = token[idx]
+        if ch not in "([":
+            out.append(ch)
+            idx += 1
+            continue
+
+        depth = 0
+        nested = False
+        end = idx
+        while end < n:
+            c = token[end]
+            if c in "([":
+                if depth >= 1:
+                    nested = True
+                depth += 1
+            elif c in ")]":
+                depth -= 1
+                if depth == 0:
+                    break
+            end += 1
+
+        inner = token[idx + 1 : end]
+        if depth == 0 and not nested and len(inner) <= 40:
+            out.append(token[idx : end + 1])
+        idx = end + 1
+
+    collapsed = re.sub(r"\s+", " ", "".join(out)).strip()
+    return collapsed.strip(" .\"'*•+~-\t\r\n")
+
+
 def parse_top_ingredients(ingredients_text: str, limit: int = 3) -> list[str]:
-    """Return top `limit` ingredients in descending weight order using top-level splitting."""
-    tokens, _ = split_top_ingredients(ingredients_text)
-    return tokens[:limit]
+    """Return top `limit` ingredients in weight order, clean of entities and footnotes."""
+    sanitized = sanitize_label_text(ingredients_text)
+    if not sanitized:
+        return []
+
+    without_prefix = re.sub(r"^\s*ingredients?\s*[:\-–]\s*", "", sanitized, flags=re.I)
+    trimmed = _trim_footnote_tail(without_prefix)
+    raw_tokens = _split_top_level_sentences(trimmed)
+
+    cleaned_tokens: list[str] = []
+    for raw_tok in raw_tokens:
+        clean_tok = _strip_verbose_parens(raw_tok)
+        if not clean_tok or _SKIP_TOP_TOKEN_RE.match(clean_tok):
+            continue
+        cleaned_tokens.append(clean_tok)
+        if len(cleaned_tokens) >= limit:
+            break
+
+    if cleaned_tokens:
+        return cleaned_tokens
+
+    # Safety fallback to legacy bracket-aware split if aggressive cleaning left nothing
+    fallback, _ = split_top_ingredients(sanitized)
+    return [t.strip(" .\"'*•+~-\t\r\n") for t in fallback[:limit] if t.strip()]
 
 
 def detect_is_beverage(
@@ -78,24 +261,30 @@ def detect_is_beverage(
     combined_meta = f"{product_name} {category_tag or ''}"
     if _SOLID_EXCLUSIONS.search(combined_meta):
         return False
+    if _DRY_TEA_EXCLUSION.search(combined_meta) and "iced" not in combined_meta.lower():
+        return False
 
-    if category_tag and _BEVERAGE_TAGS.search(category_tag):
+    specific_category_tag = _UMBRELLA_TAGS.sub(" ", category_tag or "").strip()
+    if specific_category_tag and _BEVERAGE_TAGS.search(specific_category_tag):
         return True
     if product_name and _BEVERAGE_NAMES.search(product_name):
         return True
+    if _PANTRY_DRY_EXCLUSIONS.search(combined_meta):
+        return False
+
+    kcal = _safe_float(nutriments.get("energy-kcal_100g"))
+    fat = _safe_float(nutriments.get("fat_100g"))
 
     # Consult 797k-sample category classifier when metadata tags are sparse or ambiguous
     predicted_cat = predict_category(product_name, ingredients_text)
     if predicted_cat in BEVERAGE_CLF_CLASSES:
-        return True
+        return not ((kcal is not None and kcal > 160.0) or (fat is not None and fat > 8.0))
     if predicted_cat in SOLID_CLF_CLASSES:
         return False
 
     # Final fallback heuristic for sparsely tagged Indian drinks
     top = parse_top_ingredients(ingredients_text, limit=1)
     first_ing = top[0].lower() if top else ""
-    kcal = _safe_float(nutriments.get("energy-kcal_100g"))
-    fat = _safe_float(nutriments.get("fat_100g"))
     has_drink_clue = any(
         kw in ingredients_text.lower() for kw in ("pulp", "concentrate", "carbonated water")
     )
@@ -252,6 +441,13 @@ def _compute_verdict(
         return "avoid", "High Concern — Avoid Daily Use", " · ".join(reasons) or "High risk profile"
 
     if nova_group >= 3 or has_amber:
+        if not reasons:
+            if severities["sugar_severity"] == "medium":
+                reasons.append("Moderate sugar")
+            if severities["sat_fat_severity"] == "medium":
+                reasons.append("Moderate saturated fat")
+            if severities["sodium_severity"] == "medium":
+                reasons.append("Moderate sodium")
         return "limit", "Moderate Concern — Limit Intake", " · ".join(reasons) or "Moderate levels"
 
     return "clean", "Minimally Processed — Clean Choice", "Whole/minimal ingredients, low risk"

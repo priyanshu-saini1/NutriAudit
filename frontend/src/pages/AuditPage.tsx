@@ -19,14 +19,14 @@ export function AuditPage() {
 
   if (!isValidBarcode) {
     return (
-      <div className="mx-auto max-w-xl rounded-md border border-red-200 bg-red-50 p-6">
-        <h1 className="text-base font-bold text-red-900">Invalid Barcode Format</h1>
-        <p className="mt-1 text-xs text-red-800">
+      <div className="my-auto mx-auto w-full max-w-xl rounded-md border border-red-200 bg-red-50 p-6 sm:p-8">
+        <h1 className="font-display text-lg font-bold text-red-900">Invalid Barcode Format</h1>
+        <p className="mt-1.5 text-xs leading-relaxed text-red-800">
           Barcodes must contain 8 to 14 numeric digits (EAN-8, EAN-13, or UPC).
         </p>
         <Link
           to="/"
-          className="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-[#1A1A2E] underline"
+          className="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-[#282B42] underline"
         >
           <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
           Back to lookup
@@ -66,16 +66,16 @@ export function AuditPage() {
             : 'Could not complete product audit.';
 
     return (
-      <div className="mx-auto max-w-xl rounded-md border border-[#E5E7EB] bg-[#F8F9FA] p-6">
+      <div className="my-auto mx-auto w-full max-w-xl rounded-md border border-[#E5E7EB] bg-[#F8F9FA] p-6 sm:p-8">
         <div className="flex items-start gap-3">
           <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-[#EF4444]" aria-hidden="true" />
           <div>
-            <h1 className="text-base font-bold text-[#1A1A2E]">Audit Cannot Be Completed</h1>
+            <h1 className="font-display text-lg font-bold text-[#282B42]">Audit Cannot Be Completed</h1>
             <p className="mt-1.5 text-sm text-[#525B6B]">{message}</p>
             <p className="mt-2 font-mono text-xs text-[#6B7280]">Barcode: {barcode}</p>
             <Link
               to="/"
-              className="mt-4 inline-flex items-center gap-1.5 rounded-md bg-[#1A1A2E] px-4 py-2 text-xs font-medium text-white hover:bg-[#2A2A48]"
+              className="mt-4 inline-flex items-center gap-1.5 rounded-md bg-[#282B42] px-4 py-2 text-xs font-medium text-white hover:bg-[#363A59]"
             >
               <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
               Scan or Enter Another Barcode
@@ -93,7 +93,7 @@ export function AuditPage() {
       <div>
         <Link
           to="/"
-          className="inline-flex items-center gap-1.5 text-xs font-medium text-[#525B6B] hover:text-[#1A1A2E]"
+          className="inline-flex items-center gap-1.5 text-xs font-medium text-[#525B6B] hover:text-[#282B42]"
         >
           <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
           New product audit
@@ -115,12 +115,12 @@ export function AuditPage() {
             </div>
           )}
           <div>
-            <h1 className="text-lg font-bold leading-snug text-[#1A1A2E] sm:text-xl">
+            <h1 className="font-display text-lg font-bold leading-snug text-[#282B42] sm:text-xl">
               {product.product_name}
             </h1>
             <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[#525B6B]">
               {product.brands && (
-                <span className="font-semibold text-[#1A1A2E]">{product.brands}</span>
+                <span className="font-semibold text-[#282B42]">{product.brands}</span>
               )}
               <span className="font-mono tabular-nums">{product.barcode}</span>
             </div>
@@ -202,7 +202,7 @@ export function AuditPage() {
                 Declared Ingredient List
               </h3>
             </div>
-            <p className="mt-2.5 text-xs leading-relaxed text-[#1A1A2E]">
+            <p className="mt-2.5 text-xs leading-relaxed text-[#282B42]">
               {product.ingredients_text}
             </p>
           </section>
@@ -234,7 +234,7 @@ export function AuditPage() {
               <h3 className="text-xs font-bold uppercase tracking-wider text-[#525B6B]">
                 INS &amp; E-Number Chemical Additives
               </h3>
-              <span className="font-mono text-xs font-semibold tabular-nums text-[#1A1A2E]">
+              <span className="font-mono text-xs font-semibold tabular-nums text-[#282B42]">
                 {additives.length} detected
               </span>
             </div>

@@ -39,13 +39,13 @@ export function NOVABadge({ nova, compact = false }: NOVABadgeProps) {
             <ShieldCheck className={`mt-0.5 h-5 w-5 shrink-0 ${meta.badgeText}`} aria-hidden="true" />
           )}
           <div>
-            <h2 className={`text-balance text-sm font-bold tracking-tight ${meta.badgeText}`}>
+            <h2 className={`font-display text-balance text-sm font-bold tracking-tight ${meta.badgeText}`}>
               {meta.title}
             </h2>
             <p className={`mt-1 text-xs leading-relaxed ${meta.badgeText}`}>{meta.summary}</p>
           </div>
         </div>
-        <span className="shrink-0 rounded border border-current/20 bg-white/75 px-2 py-0.5 font-mono text-[11px] font-semibold tabular-nums text-[#1A1A2E]">
+        <span className="shrink-0 rounded border border-current/20 bg-white/75 px-2 py-0.5 font-mono text-[11px] font-semibold tabular-nums text-[#282B42]">
           {Math.round(nova.confidence * 100)}% conf
         </span>
       </div>
@@ -59,7 +59,7 @@ export function NOVABadge({ nova, compact = false }: NOVABadgeProps) {
             {nova.evidence.map((ev) => (
               <span
                 key={ev}
-                className="rounded border border-current/20 bg-white/85 px-2 py-0.5 font-mono text-[11px] font-medium text-[#1A1A2E]"
+                className="rounded border border-current/20 bg-white/85 px-2 py-0.5 font-mono text-[11px] font-medium text-[#282B42]"
               >
                 {ev}
               </span>

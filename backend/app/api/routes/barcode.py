@@ -14,7 +14,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.db.session import get_session
 from app.limiter import limiter
 from app.models.schemas import ProductDetail
-from app.services.cache import get_or_fetch_product
+from app.services.cache import get_or_fetch_product, to_sanitized_product_detail
 
 router = APIRouter()
 
@@ -42,4 +42,4 @@ async def lookup_barcode(
             detail=f"Product with barcode {code} not found in local cache or Open Food Facts.",
         )
 
-    return ProductDetail.model_validate(product)
+    return to_sanitized_product_detail(product)

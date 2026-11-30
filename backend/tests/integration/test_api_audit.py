@@ -50,7 +50,7 @@ class TestAuditEndpoint:
         assert resp.status_code == 200
         data = resp.json()
 
-        assert data["schema_version"] == 3
+        assert data["schema_version"] == 4
         assert data["reality"]["unit_basis"] == "100g"
         assert data["reality"]["veg_status"] == "veg"
         assert len(data["reality"]["top_ingredients"]) == 3
@@ -104,3 +104,57 @@ class TestAuditEndpoint:
         )
         resp = await client.post("/api/v1/audit", json={"barcode": "8900000999888"})
         assert resp.status_code == 404
+
+    @pytest.mark.asyncio
+    async def test_audit_sanitizes_html_entities_and_refreshes_stale_schema_version(
+        self,
+        client: AsyncClient,
+        db_session: AsyncSession,
+    ):
+        db_session.add(
+            ProductCache(
+                barcode="8901491101813",
+                product_name="Lays &quot;Cream &amp; Onion&quot;",
+                brands="Lay&apos;s",
+                ingredients_text=(
+                    "Potato (83%). Edible Vegetable Oil&quot;. *Seasoning (Sugar, lodised Salt, "
+                    "Milk Solids (1.2%), Maltodextrin, Flavour Enhancers (627, 631), Coconut). "
+                    "As flavouring agent. To know the specific type of oil used and its saturated "
+                    "fat value, match the symbol or # with the last character of batch number."
+                ),
+                category_tag="en:plant-based-foods-and-beverages",
+                nutriments={
+                    "energy-kcal_100g": 537.0,
+                    "fat_100g": 33.1,
+                    "saturated-fat_100g": 12.5,
+                    "sugars_100g": 3.4,
+                    "salt_100g": 1.6075,
+                },
+                allergens_tags=[],
+                source="off_in",
+                cached_at=datetime.datetime.now(tz=datetime.UTC),
+            )
+        )
+        db_session.add(
+            AuditCache(
+                barcode="8901491101813",
+                audit_json={"schema_version": 3, "stale": True},
+                created_at=datetime.datetime.now(tz=datetime.UTC),
+            )
+        )
+        await db_session.commit()
+
+        resp = await client.post("/api/v1/audit", json={"barcode": "8901491101813"})
+        assert resp.status_code == 200
+        data = resp.json()
+        assert data["schema_version"] == 4
+        assert data["reality"]["is_beverage"] is False
+        assert data["reality"]["unit_basis"] == "100g"
+        assert data["reality"]["top_ingredients"] == [
+            "Potato (83%)",
+            "Edible Vegetable Oil",
+            "Seasoning",
+        ]
+        assert "&quot" not in data["product"]["product_name"]
+        assert "&amp" not in data["product"]["product_name"]
+        assert "&quot" not in (data["product"]["ingredients_text"] or "")

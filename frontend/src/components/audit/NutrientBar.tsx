@@ -28,9 +28,9 @@ export function NutrientBar({
   return (
     <div className="space-y-1">
       <div className="flex items-baseline justify-between text-xs">
-        <span className="font-medium text-[#1A1A2E]">{label}</span>
+        <span className="font-medium text-[#282B42]">{label}</span>
         <div className="flex items-baseline gap-2 font-mono tabular-nums">
-          <span className="font-semibold text-[#1A1A2E]">
+          <span className="font-semibold text-[#282B42]">
             {safeValue !== null
               ? `${safeValue.toFixed(unit === 'kcal' || unit === 'mg' ? 0 : 1)} ${unit}`
               : '—'}
