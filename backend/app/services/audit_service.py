@@ -1,7 +1,7 @@
 """
 Audit service — orchestrates all analyzers with AuditCache write-through,
 data-quality scoring, portion math (100g/ml, per serving, per pack),
-category-matched alternatives, and manual label analysis.
+and manual label analysis.
 """
 from __future__ import annotations
 
@@ -20,14 +20,11 @@ from app.ml.claim_validator import compute_claim_audit_status, validate_claims
 from app.ml.nova_classifier import classify_nova
 from app.ml.product_reality import (
     build_reality_summary,
-    compute_macro_severities,
-    detect_is_beverage,
     sanitize_label_text,
 )
 from app.ml.sugar_scanner import scan_sugars
 from app.models.product import AuditCache, ProductCache
 from app.models.schemas import (
-    AlternativeProduct,
     AuditResult,
     DataQualityInfo,
     MacroProfile,
@@ -40,20 +37,6 @@ from app.services.cache import parse_quantity_amount, to_sanitized_product_detai
 
 logger = logging.getLogger(__name__)
 AUDIT_SCHEMA_VERSION = 5
-
-_UMBRELLA_ALT_TAGS = {
-    "en:foods",
-    "en:snacks",
-    "en:beverages",
-    "en:plant-based-foods",
-    "en:plant-based-foods-and-beverages",
-    "en:foods-and-beverages",
-    "en:groceries",
-    "en:dairies",
-    "en:sweet-snacks",
-    "en:salty-snacks",
-    "en:unknown",
-}
 
 _SALT_INGREDIENT_RE = re.compile(
     r"\b(?:salt|sodium|brine|soy\s+sauce|namak|masala|seasoning)\b",
@@ -346,119 +329,9 @@ def _assess_data_quality(
     )
 
 
-async def _find_better_alternatives(
-    product: ProductCache,
-    current_verdict: str,
-    current_sugars: float | None,
-    session: AsyncSession,
-) -> list[AlternativeProduct]:
-    """Query same specific category in local product_cache for >=2 cleaner alternatives."""
-    if current_verdict == "clean" or not product.category_tag:
-        return []
-
-    raw_tags = [t.strip() for t in product.category_tag.split(",") if t.strip()]
-    specific_tags = [t for t in raw_tags if t.lower() not in _UMBRELLA_ALT_TAGS]
-    if not specific_tags:
-        return []
-
-    target_tag = specific_tags[-1]
-    try:
-        rows = (
-            await session.execute(
-                select(ProductCache)
-                .where(
-                    ProductCache.barcode != product.barcode,
-                    ProductCache.category_tag.ilike(f"%{target_tag}%"),
-                    ProductCache.ingredients_text.is_not(None),
-                )
-                .limit(35)
-            )
-        ).scalars().all()
-    except Exception:
-        logger.debug("Alternative lookup skipped for %s", product.barcode, exc_info=True)
-        return []
-
-    verdict_rank = {"clean": 0, "limit": 1, "avoid": 2}
-    current_rank = verdict_rank.get(current_verdict, 2)
-    scored: list[tuple[tuple[int, float, int], AlternativeProduct]] = []
-
-    for cand in rows:
-        ing = cand.ingredients_text or ""
-        nutr = cand.nutriments or {}
-        if len(ing.strip()) < 3 or not nutr:
-            continue
-        cand_sugars = _safe_num(nutr, "sugars_100g")
-        if cand_sugars is None and _safe_num(nutr, "fat_100g") is None:
-            continue
-        is_bev = detect_is_beverage(cand.product_name, cand.category_tag, ing, nutr)
-        sev = compute_macro_severities(nutr, is_bev)
-        additives = scan_additives(ing).entries
-        high_add = sum(1 for a in additives if a.concern == "high")
-        has_red = any(s == "high" for s in sev.values())
-        cand_nova = cand.nova_group or 4
-
-        if high_add > 0 or has_red:
-            cand_verdict = "avoid"
-            cand_label = "High Concern"
-        elif cand_nova >= 3 or any(s == "medium" for s in sev.values()):
-            cand_verdict = "limit"
-            cand_label = "Moderate Concern"
-        else:
-            cand_verdict = "clean"
-            cand_label = "Clean Choice"
-
-        cand_rank = verdict_rank[cand_verdict]
-        better_sugar = (
-            current_sugars is not None
-            and cand_sugars is not None
-            and cand_sugars <= current_sugars * 0.7
-        )
-
-        if cand_rank > current_rank:
-            continue
-        if cand_rank == current_rank and not better_sugar:
-            continue
-
-        reasons: list[str] = []
-        if cand_rank < current_rank:
-            reasons.append(f"Rated {cand_label.lower()}")
-        if high_add == 0 and len(additives) <= 1:
-            reasons.append("fewer additives")
-        if better_sugar and cand_sugars is not None:
-            reasons.append(f"{cand_sugars:.1f}g sugar/100{'ml' if is_bev else 'g'}")
-        if cand.nova_group and cand.nova_group <= 3:
-            reasons.append(f"NOVA {cand.nova_group}")
-
-        sort_key = (
-            cand_rank,
-            cand_sugars if cand_sugars is not None else 999.0,
-            len(additives),
-        )
-        scored.append(
-            (
-                sort_key,
-                AlternativeProduct(
-                    barcode=cand.barcode,
-                    product_name=sanitize_label_text(cand.product_name),
-                    brands=sanitize_label_text(cand.brands) if cand.brands else None,
-                    verdict=cand_verdict,
-                    verdict_label=cand_label,
-                    nova_group=cand.nova_group,
-                    sugars_g=round(cand_sugars, 1) if cand_sugars is not None else None,
-                    reason=", ".join(reasons[:2]).capitalize() or "Cleaner category match",
-                ),
-            )
-        )
-
-    scored.sort(key=lambda item: item[0])
-    results = [item[1] for item in scored[:3]]
-    return results if len(results) >= 2 else []
-
-
 def analyze_product_record(
     product: ProductCache,
     sanitized_product: ProductDetail,
-    better_alternatives: list[AlternativeProduct] | None = None,
 ) -> AuditResult:
     """Shared deterministic pipeline converting a product record into AuditResult."""
     ingredients = sanitized_product.ingredients_text or ""
@@ -536,7 +409,6 @@ def analyze_product_record(
         claims=claims,
         claim_audit_status=claim_audit_status,
         data_quality=data_quality,
-        better_alternatives=better_alternatives or [],
         audit_confidence=data_quality.confidence_score,
     )
 
@@ -556,19 +428,9 @@ async def run_audit(product: ProductCache, session: AsyncSession) -> AuditResult
         return AuditResult.model_validate(cached_row.audit_json)
 
     sanitized_product = to_sanitized_product_detail(product)
-    prelim = analyze_product_record(product, sanitized_product)
-    alternatives = await _find_better_alternatives(
-        product=product,
-        current_verdict=prelim.reality.verdict,
-        current_sugars=prelim.macros.sugars_g,
-        session=session,
-    )
-    if alternatives:
-        result = prelim.model_copy(update={"better_alternatives": alternatives})
-    else:
-        result = prelim
+    result = analyze_product_record(product, sanitized_product)
 
-    if product.nova_group is None and prelim.data_quality.has_ingredients:
+    if product.nova_group is None and result.data_quality.has_ingredients:
         product.nova_group = result.nova.group
         result = result.model_copy(
             update={"product": result.product.model_copy(update={"nova_group": result.nova.group})}

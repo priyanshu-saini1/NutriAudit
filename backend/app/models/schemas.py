@@ -143,17 +143,6 @@ class DataQualityInfo(BaseModel):
     is_partial: bool = False
 
 
-class AlternativeProduct(BaseModel):
-    barcode: str
-    product_name: str
-    brands: str | None = None
-    verdict: str
-    verdict_label: str
-    nova_group: int | None = None
-    sugars_g: float | None = None
-    reason: str
-
-
 class RealitySummary(BaseModel):
     verdict: str  # avoid | limit | clean
     verdict_label: str
@@ -191,7 +180,6 @@ class AuditResult(BaseModel):
     claims: list[ClaimResult] = Field(default_factory=list)
     claim_audit_status: Literal["checked", "none_detected", "unavailable"] = "none_detected"
     data_quality: DataQualityInfo = Field(default_factory=DataQualityInfo)
-    better_alternatives: list[AlternativeProduct] = Field(default_factory=list)
     audit_confidence: float = Field(ge=0.0, le=1.0, default=1.0)
 
 

@@ -138,17 +138,6 @@ export interface DataQualityInfo {
   is_partial: boolean;
 }
 
-export interface AlternativeProduct {
-  barcode: string;
-  product_name: string;
-  brands: string | null;
-  verdict: string;
-  verdict_label: string;
-  nova_group: number | null;
-  sugars_g: number | null;
-  reason: string;
-}
-
 export interface RealitySummary {
   verdict: VerdictType;
   verdict_label: string;
@@ -186,7 +175,6 @@ export interface AuditResult {
   claims: ClaimResult[];
   claim_audit_status?: ClaimAuditStatus;
   data_quality?: DataQualityInfo;
-  better_alternatives?: AlternativeProduct[];
   audit_confidence: number;
 }
 

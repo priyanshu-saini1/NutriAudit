@@ -13,7 +13,6 @@ import { Link, useLocation, useParams } from 'react-router-dom';
 
 import { AdditivesCard } from '@/components/audit/AdditivesCard';
 import { AllergenChip } from '@/components/audit/AllergenChip';
-import { BetterAlternativesCard } from '@/components/audit/BetterAlternativesCard';
 import { ClaimAuditCard } from '@/components/audit/ClaimAuditCard';
 import { NOVABadge } from '@/components/audit/NOVABadge';
 import { NutritionProfileCard } from '@/components/audit/NutritionProfileCard';
@@ -233,7 +232,6 @@ export function AuditPage() {
     claims,
     claim_audit_status,
     data_quality,
-    better_alternatives = [],
   } = data;
 
   const hasWarnings = Boolean(data_quality && data_quality.warnings.length > 0);
@@ -439,9 +437,6 @@ export function AuditPage() {
           )}
         </div>
       </div>
-
-      {/* Category Alternatives (only displayed when >=2 cleaner local matches exist) */}
-      <BetterAlternativesCard alternatives={better_alternatives} />
 
       <ManualAuditModal
         open={manualModalOpen}
