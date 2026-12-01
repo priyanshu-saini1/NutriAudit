@@ -6,43 +6,43 @@ type ClaimFlagProps = {
   item: ClaimResult;
 };
 
-const VERDICT_STYLES = {
+const STYLES = {
   FALSE: {
-    container: 'border-red-200 bg-red-50/70',
-    badge: 'bg-[#EF4444] text-white',
+    container: 'border-red-200 bg-red-50/75 text-red-900',
+    badge: 'bg-[#DC2626] text-white',
     label: 'MISLEADING',
     Icon: XCircle,
   },
   TRUE: {
-    container: 'border-emerald-200 bg-emerald-50/60',
-    badge: 'bg-[#22C55E] text-white',
+    container: 'border-emerald-200 bg-emerald-50/75 text-emerald-900',
+    badge: 'bg-[#15803D] text-white',
     label: 'VERIFIED',
     Icon: CheckCircle2,
   },
   UNVERIFIABLE: {
-    container: 'border-[#E5E7EB] bg-[#F8F9FA]',
-    badge: 'bg-[#6B7280] text-white',
-    label: 'UNVERIFIABLE',
+    container: 'border-amber-200 bg-amber-50/75 text-amber-900',
+    badge: 'bg-[#B45309] text-white',
+    label: 'UNVERIFIED',
     Icon: HelpCircle,
   },
 } as const;
 
 export function ClaimFlag({ item }: ClaimFlagProps) {
-  const style = VERDICT_STYLES[item.verdict];
-  const { Icon } = style;
+  const cfg = STYLES[item.verdict];
+  const Icon = cfg.Icon;
 
   return (
-    <div className={`rounded border p-3 ${style.container}`}>
-      <div className="flex items-center justify-between gap-2">
-        <div className="flex items-center gap-1.5 text-xs font-semibold text-[#282B42]">
+    <div className={`rounded-md border p-3.5 ${cfg.container}`}>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex items-center gap-2">
           <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
-          <span>&ldquo;{item.claim}&rdquo;</span>
+          <span className="text-base font-semibold text-[#282B42]">“{item.claim}”</span>
         </div>
-        <span className={`rounded px-1.5 py-0.5 font-mono text-[10px] font-bold ${style.badge}`}>
-          {style.label}
+        <span className={`rounded px-2.5 py-0.5 text-xs font-bold tracking-wider ${cfg.badge}`}>
+          {cfg.label}
         </span>
       </div>
-      <p className="mt-1.5 text-xs leading-relaxed text-[#374151]">{item.reason}</p>
+      <p className="mt-1.5 text-sm leading-relaxed text-[#282B42]">{item.reason}</p>
     </div>
   );
 }

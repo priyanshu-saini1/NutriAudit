@@ -1,6 +1,7 @@
 import type {
   AuditResult,
   HealthResponse,
+  ManualAuditPayload,
   ProductDetail,
 } from '@/types/audit';
 
@@ -61,5 +62,12 @@ export function runProductAudit(barcode: string): Promise<AuditResult> {
   return requestJson<AuditResult>('/api/v1/audit', {
     method: 'POST',
     body: JSON.stringify({ barcode }),
+  });
+}
+
+export function runManualAudit(payload: ManualAuditPayload): Promise<AuditResult> {
+  return requestJson<AuditResult>('/api/v1/audit/manual', {
+    method: 'POST',
+    body: JSON.stringify(payload),
   });
 }

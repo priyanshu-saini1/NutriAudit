@@ -48,6 +48,7 @@ export function App() {
         <AppShell isWarmingBackend={isWarmingBackend}>
           <Routes>
             <Route path="/" element={<HomePage />} />
+            <Route path="/audit/manual" element={<AuditPage />} />
             <Route path="/audit/:barcode" element={<AuditPage />} />
             <Route path="*" element={<NotFoundPage />} />
           </Routes>

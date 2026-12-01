@@ -7,6 +7,7 @@ from sqlalchemy import (
     JSON,
     BigInteger,
     DateTime,
+    Float,
     Integer,
     SmallInteger,
     String,
@@ -39,6 +40,12 @@ class ProductCache(Base):
     nova_group: Mapped[int | None] = mapped_column(SmallInteger)
     allergens_tags: Mapped[list | None] = mapped_column(JSON, default=list)
     labels_tags: Mapped[list | None] = mapped_column(JSON, default=list)
+    analysis_tags: Mapped[list | None] = mapped_column(JSON, default=list)
+    serving_size: Mapped[str | None] = mapped_column(Text)
+    serving_quantity: Mapped[float | None] = mapped_column(Float)
+    package_quantity: Mapped[str | None] = mapped_column(Text)
+    package_quantity_g: Mapped[float | None] = mapped_column(Float)
+    serving_nutriments: Mapped[dict | None] = mapped_column(JSON, default=dict)
     source: Mapped[str] = mapped_column(String(10), default="seed")
     cached_at: Mapped[datetime.datetime] = mapped_column(
         DateTime(timezone=True),

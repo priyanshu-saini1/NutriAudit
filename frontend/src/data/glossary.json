@@ -1,0 +1,86 @@
+{
+  "nova": {
+    "title": "NOVA Processing Level (1–4)",
+    "short": "How heavily a food was changed from whole ingredients in a factory.",
+    "body": "Developed by nutrition researchers and used by the WHO/FAO. Group 1 covers whole foods (oats, fresh milk); Group 2 is basic cooking staples (oil, butter, salt); Group 3 is simple cooked or fermented food; Group 4 marks ultra-processed recipes using industrial flavours, dyes, emulsifiers, or chemically modified starches.",
+    "source": "FAO / Monteiro et al. NOVA Classification"
+  },
+  "ultra_processed": {
+    "title": "Ultra-Processed (NOVA 4)",
+    "short": "Factory formulations made with ingredients you wouldn't use in a home kitchen.",
+    "body": "Often combines refined flours, oils, and sugars with cosmetic additives (dyes, artificial flavourings, emulsifiers, or sweeteners). High daily intake is linked to excess calorie intake and cardio-metabolic risk.",
+    "source": "FAO / WHO Ultra-Processed Food Guidance"
+  },
+  "ins_e_number": {
+    "title": "INS & E-Number Codes",
+    "short": "Short ID codes used for food additives worldwide.",
+    "body": "INS (used on Indian labels) and E-numbers (used in Europe) point to the exact same substance — for instance, INS 330 and E330 are both Citric Acid. The code alone doesn't mean harmful; always check the Low, Moderate, or High concern rating.",
+    "source": "FSSAI / Codex Alimentarius / EU Reg 1333/2008"
+  },
+  "emulsifier": {
+    "title": "Emulsifiers (e.g. E322, E471, E472)",
+    "short": "Additives that keep oil and water blended evenly.",
+    "body": "Give biscuits snap, chocolates smoothness, and sauces uniform texture. Natural lecithins (E322) are gentle, while heavily refined mono- and diglycerides (E471/E472) or CMC (E466) are classic signs of ultra-processing.",
+    "source": "EFSA / FSSAI"
+  },
+  "raising_agent": {
+    "title": "Raising Agents (e.g. E500, E503)",
+    "short": "Leavening salts that release gas bubbles to puff baked snacks.",
+    "body": "Commonly sodium bicarbonate (baking soda, E500) or ammonium carbonate (E503). These bake off cleanly and are safe in normal biscuits and crackers.",
+    "source": "EFSA / FSSAI"
+  },
+  "stabilizer": {
+    "title": "Stabilizers & Thickeners",
+    "short": "Ingredients that hold moisture and stop sauces or fillings separating.",
+    "body": "Includes natural seed fibres (guar gum E412, fruit pectin E440) as well as synthetic gums (CMC E466). Check individual concern badges and avoid eating many ultra-processed thickeners daily.",
+    "source": "EFSA / FSSAI"
+  },
+  "rda": {
+    "title": "% RDA (Daily Value Guide)",
+    "short": "Percentage of an average adult's daily reference intake (2,000 kcal diet).",
+    "body": "Shown against standard FSSAI/EU daily reference targets (2,000 kcal energy, 65g fat, 22g saturated fat, 50g total sugars guideline benchmark, 2,000mg sodium, 25g fibre, 50g protein). Individual needs differ for kids and active adults.",
+    "source": "ICMR-NIN / FSSAI / EU FIC 1169/2011"
+  },
+  "sugar_aliases": {
+    "title": "Sugar & Its Other Names",
+    "short": "Sweeteners and syrups that act like added sugar in your body.",
+    "body": "Besides plain sugar, packs often use invert sugar syrup, liquid glucose, maltodextrin, dextrose, honey, jaggery, or concentrated fruit juice. Even when hidden mid-list, they all contribute fast-absorbing sugar.",
+    "source": "WHO Free Sugars Guideline / FSSAI"
+  },
+  "saturated_fat": {
+    "title": "Saturated Fat",
+    "short": "Harder fats (palm oil, butter, ghee) to keep moderate daily.",
+    "body": "Eating high saturated fat daily raises LDL ('bad') cholesterol. Above 5g per 100g solids (or 2.5g per 100ml drinks) counts as High under traffic-light guidelines.",
+    "source": "FSSAI HFSS / ICMR-NIN / UK FSA"
+  },
+  "sodium": {
+    "title": "Sodium & Salt",
+    "short": "High sodium raises blood pressure over time.",
+    "body": "1g of table salt equals ~400mg of sodium. Adults should aim below 2,000mg sodium (about 5g or 1 level tsp salt) across the whole day; over 600mg/100g solids (or 300mg/100ml) is High.",
+    "source": "WHO Sodium Guideline / FSSAI"
+  },
+  "estimated_value": {
+    "title": "Estimated Number",
+    "short": "Calculated from Salt or 100g data because the pack omitted the direct number.",
+    "body": "When packs report Salt (g) without Sodium (mg), standard food labelling law converts Sodium = Salt × 400mg. When serving columns say 'estimated from 100g', numbers are scaled proportionally by serving weight.",
+    "source": "EU FIC 1169/2011 Conversion Rule"
+  },
+  "dietary_mark": {
+    "title": "Dietary Symbol Check (Veg / Non-Veg)",
+    "short": "Some E-numbers (like E471 or E635) can be sourced from plants or animals.",
+    "body": "Always trust the green/brown FSSAI Veg or Non-Veg square symbol printed physically on the wrapper when an ingredient code can come from either source.",
+    "source": "FSSAI Labelling & Display Regulations"
+  },
+  "confidence": {
+    "title": "Audit Confidence",
+    "short": "Reflects how complete and consistent the label data is.",
+    "body": "High means full ingredients and full nutrition values were present. Medium or Low warns you that either the nutrition table, ingredients list, or crowd-entered figures look incomplete or inconsistent.",
+    "source": "NutriAudit Data Quality Check"
+  },
+  "claims": {
+    "title": "Front-of-Pack Claim Check",
+    "short": "Tests pack promises against exact nutrition and ingredients rules.",
+    "body": "Legal claims like 'Sugar Free', 'No Added Sugar', 'Low Fat', 'Natural', and 'Whole Grain' must satisfy quantitative cut-offs under FSSAI and EU FIC rules — not just front-of-pack marketing.",
+    "source": "FSSAI Claims Regs 2018 / EU FIC 1169/2011"
+  }
+}

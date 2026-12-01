@@ -1,0 +1,961 @@
+{
+  "E100": {
+    "name": "Curcumin (Turmeric extract)",
+    "function": "Color",
+    "concern": "none",
+    "why": "Natural yellow pigment extracted from turmeric root; widely regarded as safe at food levels.",
+    "typical_uses": "Curry pastes, mustard, butter, noodles",
+    "source": "JECFA / EFSA / FSSAI"
+  },
+  "E101": {
+    "name": "Riboflavin (Vitamin B2)",
+    "function": "Color",
+    "concern": "none",
+    "why": "Essential B-vitamin used to give a yellow tint; safe at typical food intakes.",
+    "typical_uses": "Cereals, fortified drinks, sauces",
+    "source": "EFSA / FSSAI"
+  },
+  "E102": {
+    "name": "Tartrazine",
+    "function": "Color",
+    "concern": "high",
+    "note": "Linked to hyperactivity in children; restricted in several jurisdictions",
+    "why": "Synthetic yellow coal-tar dye (Southampton 6). Can trigger hyperactivity in some children and hives/asthma in aspirin-sensitive people.",
+    "typical_uses": "Bright yellow sweets, drinks, snacks, desserts",
+    "source": "EFSA / UK FSA Southampton Study / EU Reg 1333/2008"
+  },
+  "E104": {
+    "name": "Quinoline Yellow",
+    "function": "Color",
+    "concern": "high",
+    "note": "Southampton 6 synthetic dye; warning label required in EU",
+    "why": "Synthetic yellow dye associated with restlessness and attention effects in children at higher intakes.",
+    "typical_uses": "Sweets, flavoured drinks, sauces",
+    "source": "EFSA / EU Reg 1333/2008"
+  },
+  "E110": {
+    "name": "Sunset Yellow FCF",
+    "function": "Color",
+    "concern": "high",
+    "note": "Southampton 6 — hyperactivity concern in children",
+    "why": "Synthetic orange dye in the Southampton 6 group; associated with hyperactivity in children and rare allergic reactions.",
+    "typical_uses": "Orange sodas, packaged snacks, desserts, sweets",
+    "source": "EFSA / UK FSA Southampton Study / FSSAI"
+  },
+  "E120": {
+    "name": "Cochineal (Carmine)",
+    "function": "Color",
+    "concern": "medium",
+    "note": "Insect-derived dye; not vegetarian and may cause allergic reactions",
+    "why": "Red dye extracted from crushed scale insects — not suitable for vegetarians and can occasionally cause allergic reactions.",
+    "typical_uses": "Red yogurts, strawberry syrups, sweets, beverages",
+    "source": "EFSA / FSSAI"
+  },
+  "E122": {
+    "name": "Carmoisine (Azorubine)",
+    "function": "Color",
+    "concern": "high",
+    "note": "Southampton 6 synthetic azo dye",
+    "why": "Synthetic red dye in the Southampton 6 group; EU packs must carry a warning about effects on activity and attention in children.",
+    "typical_uses": "Jams, fruit squashes, red jellies, sweets",
+    "source": "EFSA / UK FSA Southampton Study / FSSAI"
+  },
+  "E124": {
+    "name": "Ponceau 4R",
+    "function": "Color",
+    "concern": "high",
+    "note": "Southampton 6 synthetic azo dye",
+    "why": "Synthetic red dye in the Southampton 6 group; linked with hyperactivity concerns in children when consumed frequently.",
+    "typical_uses": "Red desserts, fruit syrups, bakery icings",
+    "source": "EFSA / EU Reg 1333/2008 / FSSAI"
+  },
+  "E127": {
+    "name": "Erythrosine",
+    "function": "Color",
+    "concern": "high",
+    "note": "Synthetic iodine-containing cherry-pink dye; restricted for general use in several regions",
+    "why": "Synthetic red dye containing iodine; high chronic intakes showed thyroid effects in animal studies.",
+    "typical_uses": "Glace cherries, coloured frostings, sweets",
+    "source": "JECFA / US FDA / EFSA"
+  },
+  "E129": {
+    "name": "Allura Red AC",
+    "function": "Color",
+    "concern": "high",
+    "note": "Southampton 6 synthetic azo dye",
+    "why": "Synthetic red dye in the Southampton 6 group; associated with hyperactivity effects in children in clinical trials.",
+    "typical_uses": "Sodas, candies, flavoured cereals, syrups",
+    "source": "EFSA / UK FSA Southampton Study"
+  },
+  "E133": {
+    "name": "Brilliant Blue FCF",
+    "function": "Color",
+    "concern": "medium",
+    "note": "Synthetic triphenylmethane food dye",
+    "why": "Synthetic blue food dye mostly passed unabsorbed through the gut, but unnecessary for nutrition.",
+    "typical_uses": "Blue sports drinks, candies, frostings",
+    "source": "EFSA / JECFA / FSSAI"
+  },
+  "E140": {
+    "name": "Chlorophylls",
+    "function": "Color",
+    "concern": "none",
+    "why": "Natural green plant pigment extracted from leaves and grasses.",
+    "typical_uses": "Green pasta, mint sweets, sauces",
+    "source": "EFSA / FSSAI"
+  },
+  "E141": {
+    "name": "Copper complexes of chlorophylls",
+    "function": "Color",
+    "concern": "low",
+    "why": "Stabilized form of plant green pigment used so greens stay bright during cooking.",
+    "typical_uses": "Pickles, soups, green snacks",
+    "source": "EFSA / JECFA"
+  },
+  "E150": {
+    "name": "Caramel color (unspecified class)",
+    "function": "Color",
+    "concern": "low",
+    "why": "Made by heating sugars with or without ammonia/sulphite salts; when class is unstated, Class III/IV by-products cannot be ruled out.",
+    "typical_uses": "Colas, sauces, dark breads, biscuits",
+    "source": "EFSA / JECFA / FSSAI"
+  },
+  "E150A": {
+    "name": "Plain caramel (Class I)",
+    "function": "Color",
+    "concern": "none",
+    "why": "Simply caramelized heated sugar without ammonia or sulphites.",
+    "typical_uses": "Baked goods, sauces, beverages",
+    "source": "EFSA / JECFA / FSSAI"
+  },
+  "E150B": {
+    "name": "Caustic sulphite caramel (Class II)",
+    "function": "Color",
+    "concern": "low",
+    "why": "Caramel made with sulphite compounds; may leave trace sulphites.",
+    "typical_uses": "Dark beverages, sauces, vinegars",
+    "source": "EFSA / JECFA"
+  },
+  "E150C": {
+    "name": "Ammonia caramel (Class III)",
+    "function": "Color",
+    "concern": "medium",
+    "why": "Ammonia-processed caramel coloring; tightly capped in food regulations to limit THI by-products.",
+    "typical_uses": "Dark breads, soy-style sauces, gravies",
+    "source": "EFSA / JECFA"
+  },
+  "E150D": {
+    "name": "Sulphite ammonia caramel (Class IV)",
+    "function": "Color",
+    "concern": "medium",
+    "note": "Class IV caramel coloring linked to 4-MEI by-product concerns",
+    "why": "Chemically browned caramel made with ammonia and sulphites; manufacturing limits exist for trace 4-MEI by-products.",
+    "typical_uses": "Cola drinks, instant noodle seasonings, dark sauces",
+    "source": "EFSA / IARC / FSSAI"
+  },
+  "E160": {
+    "name": "Carotenoids",
+    "function": "Color",
+    "concern": "none",
+    "why": "Plant-style yellow-orange pigments related to beta-carotene (vitamin A family).",
+    "typical_uses": "Juices, margarine, dairy desserts",
+    "source": "EFSA / FSSAI"
+  },
+  "E160A": {
+    "name": "Beta-carotene",
+    "function": "Color",
+    "concern": "none",
+    "why": "Orange pigment found naturally in carrots and converted by the body into Vitamin A.",
+    "typical_uses": "Fruit drinks, butter substitutes, cheese spreads",
+    "source": "EFSA / FSSAI"
+  },
+  "E160B": {
+    "name": "Annatto (Bixin / Norbixin)",
+    "function": "Color",
+    "concern": "low",
+    "why": "Natural yellow-orange seed extract; generally safe though rare food sensitivity cases exist.",
+    "typical_uses": "Cheese, butter, salted snacks",
+    "source": "EFSA / JECFA / FSSAI"
+  },
+  "E160C": {
+    "name": "Paprika extract",
+    "function": "Color",
+    "concern": "none",
+    "why": "Red-orange colouring and mild spice extract from sweet peppers.",
+    "typical_uses": "Chips, namkeen, seasoned mixes",
+    "source": "EFSA / FSSAI"
+  },
+  "E162": {
+    "name": "Beetroot red (Betanin)",
+    "function": "Color",
+    "concern": "none",
+    "why": "Natural red pigment squeezed from beetroot.",
+    "typical_uses": "Ice cream, yogurts, jams, frostings",
+    "source": "EFSA / FSSAI"
+  },
+  "E170": {
+    "name": "Calcium carbonate",
+    "function": "Anti-caking / Color / Mineral",
+    "concern": "none",
+    "why": "Food-grade chalk used as a mineral calcium source, acid neutralizer, or mild white pigment.",
+    "typical_uses": "Noodles, breads, calcium-fortified milks",
+    "source": "EFSA / FSSAI"
+  },
+  "E171": {
+    "name": "Titanium dioxide",
+    "function": "Color",
+    "concern": "high",
+    "note": "Banned in food in the EU since 2022 over genotoxicity uncertainty",
+    "why": "Bright white mineral pigment; banned as a food additive in Europe because tiny nanoparticles can accumulate and DNA safety could not be confirmed.",
+    "typical_uses": "White frostings, chewing gum, mints, coated candies",
+    "source": "EFSA 2021 Opinion / EU Reg 2022/63"
+  },
+  "E200": {
+    "name": "Sorbic acid",
+    "function": "Preservative",
+    "concern": "low",
+    "why": "Preservative that stops mould and yeast growth; easily broken down by the body like fatty acids.",
+    "typical_uses": "Cheese, baked goods, jams, sauces",
+    "source": "EFSA / JECFA / FSSAI"
+  },
+  "E202": {
+    "name": "Potassium sorbate",
+    "function": "Preservative",
+    "concern": "low",
+    "why": "Common preservative keeping mould out of wet foods and baked goods; well tolerated at regulated limits.",
+    "typical_uses": "Packaged rotis, jams, fruit drinks, cheese",
+    "source": "EFSA / JECFA / FSSAI",
+    "aliases": ["potassium sorbate"]
+  },
+  "E210": {
+    "name": "Benzoic acid",
+    "function": "Preservative",
+    "concern": "medium",
+    "why": "Acid preservative against bacteria and yeast; sensitive people may react, and high intake exceeds children's safe limit easily.",
+    "typical_uses": "Pickles, sauces, soft drinks",
+    "source": "EFSA / FSSAI"
+  },
+  "E211": {
+    "name": "Sodium benzoate",
+    "function": "Preservative",
+    "concern": "high",
+    "note": "Can form benzene with ascorbic acid; hyperactivity concern",
+    "why": "Wait-on-shelf preservative in acidic drinks and sauces. Can react with vitamin C under heat/light to form trace benzene, and was part of the Southampton children's hyperactivity study mix.",
+    "typical_uses": "Soft drinks, squashes, ketchup, pickles",
+    "source": "EFSA / UK FSA Southampton Study / FSSAI",
+    "aliases": ["sodium benzoate"]
+  },
+  "E212": {
+    "name": "Potassium benzoate",
+    "function": "Preservative",
+    "concern": "medium",
+    "why": "Works like sodium benzoate in acidic foods and drinks; avoid combining frequently with vitamin C under storage heat.",
+    "typical_uses": "Low-sodium sodas, syrups, pickles",
+    "source": "EFSA / JECFA"
+  },
+  "E220": {
+    "name": "Sulphur dioxide",
+    "function": "Preservative",
+    "concern": "medium",
+    "note": "Respiratory allergen for asthmatics (>10 ppm threshold)",
+    "why": "Keeps dried fruit and drinks from browning, but even tiny amounts can trigger wheezing in sulphite-sensitive people and asthmatics.",
+    "typical_uses": "Dried apricots, raisins, squashes, fruit pulps",
+    "source": "EFSA / EU FIC 1169/2011 / FSSAI"
+  },
+  "E221": {
+    "name": "Sodium sulphite",
+    "function": "Preservative",
+    "concern": "medium",
+    "note": "Sulphite allergen (>10 ppm declaration required); destroys vitamin B1",
+    "why": "Sulphite preservative and dough relaxer; can trigger breathing flare-ups in sensitive asthmatics.",
+    "typical_uses": "Biscuits, dried vegetables, beverages",
+    "source": "EFSA / EU FIC 1169/2011 / FSSAI"
+  },
+  "E222": {
+    "name": "Sodium hydrogen sulphite",
+    "function": "Preservative",
+    "concern": "medium",
+    "note": "Sulphite allergen risk for asthmatics",
+    "why": "Sulphite preservative preventing browning; declared allergen risk for people with asthma or sulphite sensitivity.",
+    "typical_uses": "Dried fruits, pickles, snacks",
+    "source": "EFSA / EU FIC 1169/2011"
+  },
+  "E223": {
+    "name": "Sodium metabisulphite",
+    "function": "Preservative / Flour treatment agent",
+    "concern": "medium",
+    "note": "Sulphite allergen; commonly used to soften biscuit dough",
+    "why": "Used both to prevent spoilage and to make biscuit dough stretch easily; a recognized sulphite allergen for asthmatics and lowers thiamine (B1).",
+    "typical_uses": "Crackers, biscuits, mithai syrups, dried potato snacks",
+    "source": "EFSA / EU FIC 1169/2011 / FSSAI",
+    "aliases": ["sodium metabisulphite", "sodium metabisulfite"]
+  },
+  "E224": {
+    "name": "Potassium metabisulphite",
+    "function": "Preservative",
+    "concern": "medium",
+    "note": "Sulphite allergen (>10 ppm threshold)",
+    "why": "Preservative and antioxidant that releases sulphites; can trigger reactions in people with asthma.",
+    "typical_uses": "Fruit concentrates, jams, beverages",
+    "source": "EFSA / FSSAI",
+    "aliases": ["potassium metabisulphite", "potassium metabisulfite"]
+  },
+  "E249": {
+    "name": "Potassium nitrite",
+    "function": "Preservative",
+    "concern": "high",
+    "note": "Processed meat curing agent; forms nitrosamines",
+    "why": "Curing salt that keeps processed meats pink and blocks botulism, but can form cancer-linked nitrosamines during digestion or high-heat frying.",
+    "typical_uses": "Sausages, bacon, salami, cured meats",
+    "source": "WHO IARC Group 1 (Processed Meat) / EFSA"
+  },
+  "E250": {
+    "name": "Sodium nitrite",
+    "function": "Preservative",
+    "concern": "high",
+    "note": "Processed meat curing agent; forms nitrosamines",
+    "why": "Curing chemical in processed meats; linked to nitrosamine formation in the gut and higher colorectal cancer risk with frequent processed meat intake.",
+    "typical_uses": "Hot dogs, ham, sausages, salami",
+    "source": "WHO IARC / EFSA",
+    "aliases": ["sodium nitrite"]
+  },
+  "E251": {
+    "name": "Sodium nitrate",
+    "function": "Preservative",
+    "concern": "medium",
+    "why": "Slowly converts into nitrite during meat curing; keep cured meats occasional.",
+    "typical_uses": "Slow-cured sausages, hard cheeses",
+    "source": "EFSA / JECFA"
+  },
+  "E252": {
+    "name": "Potassium nitrate",
+    "function": "Preservative",
+    "concern": "medium",
+    "why": "Curing salt that converts to nitrite in meats; limit frequent cured meat consumption.",
+    "typical_uses": "Cured meats, aged cheeses",
+    "source": "EFSA / JECFA"
+  },
+  "E260": {
+    "name": "Acetic acid",
+    "function": "Acidity regulator",
+    "concern": "none",
+    "why": "The natural acid that makes vinegar sour; safe at culinary levels.",
+    "typical_uses": "Pickles, ketchups, dressings, chutneys",
+    "source": "EFSA / FSSAI"
+  },
+  "E262": {
+    "name": "Sodium acetates",
+    "function": "Acidity regulator",
+    "concern": "none",
+    "why": "Salt form of vinegar used to add tang and preserve sauces or breads.",
+    "typical_uses": "Salt & vinegar chips, breads, sauces",
+    "source": "EFSA / FSSAI"
+  },
+  "E270": {
+    "name": "Lactic acid",
+    "function": "Acidity regulator",
+    "concern": "none",
+    "why": "Naturally occurs in yogurt and fermented foods; made by fermentation to balance tanginess.",
+    "typical_uses": "Crackers, pickled snacks, fermented drinks, cheese",
+    "source": "EFSA / FSSAI"
+  },
+  "E282": {
+    "name": "Calcium propionate",
+    "function": "Preservative",
+    "concern": "low",
+    "why": "Stops mould growth in sliced bread and rotis; metabolized like normal fatty acids.",
+    "typical_uses": "Packaged bread, buns, pav, tortillas",
+    "source": "EFSA / FSSAI",
+    "aliases": ["calcium propionate"]
+  },
+  "E290": {
+    "name": "Carbon dioxide",
+    "function": "Propellant / Carbonation",
+    "concern": "none",
+    "why": "Food-grade fizz gas used to carbonate drinks.",
+    "typical_uses": "Sodas, sparkling water",
+    "source": "EFSA / FSSAI"
+  },
+  "E296": {
+    "name": "Malic acid",
+    "function": "Acidity regulator",
+    "concern": "none",
+    "why": "Fruit acid naturally found in apples; adds crisp sourness to snacks and drinks.",
+    "typical_uses": "Fruit chews, crackers, sour candies, iced teas",
+    "source": "EFSA / FSSAI"
+  },
+  "E297": {
+    "name": "Fumaric acid",
+    "function": "Acidity regulator",
+    "concern": "none",
+    "why": "Mild dry acidifier common in baking powders and powdered drinks.",
+    "typical_uses": "Powdered drink mixes, tortillas, baking powders",
+    "source": "EFSA / FSSAI"
+  },
+  "E300": {
+    "name": "Ascorbic acid (Vitamin C)",
+    "function": "Antioxidant",
+    "concern": "none",
+    "why": "Vitamin C added to prevent browning and keep flavours fresh.",
+    "typical_uses": "Juices, breads, canned fruits",
+    "source": "EFSA / FSSAI"
+  },
+  "E301": {
+    "name": "Sodium ascorbate",
+    "function": "Antioxidant",
+    "concern": "none",
+    "why": "Buffered salt of Vitamin C; helps keep foods fresh.",
+    "typical_uses": "Infant formulas, fortified juices, cured meats",
+    "source": "EFSA / FSSAI"
+  },
+  "E304": {
+    "name": "Fatty acid esters of ascorbic acid",
+    "function": "Antioxidant",
+    "concern": "none",
+    "why": "Fat-soluble form of Vitamin C protecting cooking oils and formulas from going stale.",
+    "typical_uses": "Infant formulas, oils, fried snacks",
+    "source": "EFSA / FSSAI"
+  },
+  "E306": {
+    "name": "Tocopherols (Vitamin E)",
+    "function": "Antioxidant",
+    "concern": "none",
+    "why": "Vitamin E extract used to stop plant oils from oxidizing.",
+    "typical_uses": "Cooking oils, baby food, cereals, snacks",
+    "source": "EFSA / FSSAI"
+  },
+  "E307": {
+    "name": "Alpha-tocopherol (Vitamin E)",
+    "function": "Antioxidant",
+    "concern": "none",
+    "why": "Standard form of Vitamin E preventing fats from turning rancid.",
+    "typical_uses": "Cereals, infant milks, vegetable oils",
+    "source": "EFSA / FSSAI"
+  },
+  "E319": {
+    "name": "TBHQ (Tertiary-butyl hydroquinone)",
+    "function": "Antioxidant",
+    "concern": "medium",
+    "note": "Synthetic frying-oil antioxidant; strictly capped to low daily limits",
+    "why": "Lab-made antioxidant added to deep-fried snacks and biscuits to extend shelf life; safe within strict limits, though children can approach daily limits if eating many fried snacks.",
+    "typical_uses": "Packaged chips, namkeen, crackers, noodles, cookies",
+    "source": "EFSA / JECFA / FSSAI",
+    "aliases": ["tbhq", "tertiary butylhydroquinone"]
+  },
+  "E320": {
+    "name": "BHA (Butylated hydroxyanisole)",
+    "function": "Antioxidant",
+    "concern": "medium",
+    "note": "Possible carcinogen at elevated chronic doses",
+    "why": "Synthetic shelf-life preservative for oils and cereals; classified by IARC as a possible carcinogen in high-dose animal studies, so avoid daily excess.",
+    "typical_uses": "Breakfast cereals, chewing gum, butter blends, dehydrated mixes",
+    "source": "IARC Group 2B / EFSA / FSSAI"
+  },
+  "E321": {
+    "name": "BHT (Butylated hydroxytoluene)",
+    "function": "Antioxidant",
+    "concern": "medium",
+    "why": "Synthetic antioxidant preventing fats and cereals from going stale; closely watched for high cumulative intake.",
+    "typical_uses": "Breakfast cereals, snack mixes, chewing gum",
+    "source": "EFSA / JECFA / FSSAI"
+  },
+  "E322": {
+    "name": "Lecithins (Soy / Sunflower)",
+    "function": "Emulsifier",
+    "concern": "low",
+    "why": "Natural fat-like helper that keeps oil and water mixed smoothly in chocolate and batters; check soy allergen if derived from soy.",
+    "typical_uses": "Chocolates, biscuits, infant formula, spreads",
+    "source": "EFSA / FSSAI",
+    "aliases": ["soya lecithin", "soy lecithin", "sunflower lecithin", "lecithins"]
+  },
+  "E330": {
+    "name": "Citric acid",
+    "function": "Acidity regulator",
+    "concern": "none",
+    "why": "Citrus acid naturally abundant in lemons; balances tang and slows spoilage cleanly.",
+    "typical_uses": "Jams, drinks, biscuits, sauces, sweets",
+    "source": "EFSA / FSSAI",
+    "aliases": ["citric acid"]
+  },
+  "E331": {
+    "name": "Sodium citrates",
+    "function": "Acidity regulator",
+    "concern": "none",
+    "why": "Sodium salt of citric acid used to control tartness and smooth processed cheese.",
+    "typical_uses": "Carbonated drinks, processed cheese, jams",
+    "source": "EFSA / FSSAI"
+  },
+  "E332": {
+    "name": "Potassium citrates",
+    "function": "Acidity regulator",
+    "concern": "none",
+    "why": "Potassium salt of citric acid buffering acidity cleanly.",
+    "typical_uses": "Infant formulas, fruit beverages, sports drinks",
+    "source": "EFSA / FSSAI"
+  },
+  "E333": {
+    "name": "Calcium citrates",
+    "function": "Acidity regulator / Firming agent",
+    "concern": "none",
+    "why": "Calcium salt of citric acid used to firm jams and add calcium.",
+    "typical_uses": "Fruit preserves, fortified drinks",
+    "source": "EFSA / FSSAI"
+  },
+  "E334": {
+    "name": "Tartaric acid",
+    "function": "Acidity regulator",
+    "concern": "none",
+    "why": "Fruit acid found naturally in tamarind and grapes; adds sharp tartness.",
+    "typical_uses": "Jams, candies, baking powders",
+    "source": "EFSA / FSSAI"
+  },
+  "E338": {
+    "name": "Phosphoric acid",
+    "function": "Acidity regulator",
+    "concern": "medium",
+    "note": "Acidifier in colas associated with dental erosion & bone mineral concerns",
+    "why": "Sharp mineral acid giving colas their bite; frequent intake can wear tooth enamel and adds inorganic phosphate burden.",
+    "typical_uses": "Cola drinks, processed meats, cheese sauces",
+    "source": "EFSA (Phosphate group ADI) / FSSAI"
+  },
+  "E339": {
+    "name": "Sodium phosphates",
+    "function": "Stabilizer / Acidity regulator",
+    "concern": "low",
+    "why": "Phosphate salt keeping sauces smooth and preventing clumping; part of total daily dietary phosphate limits.",
+    "typical_uses": "Processed cheese, instant noodles, milk powders",
+    "source": "EFSA / JECFA"
+  },
+  "E340": {
+    "name": "Potassium phosphates",
+    "function": "Stabilizer / Acidity regulator",
+    "concern": "low",
+    "why": "Phosphate buffer keeping dairy creamers and plant milks from curdling.",
+    "typical_uses": "Coffee creamers, plant milks, noodles",
+    "source": "EFSA / JECFA"
+  },
+  "E341": {
+    "name": "Calcium phosphates",
+    "function": "Anti-caking / Raising agent",
+    "concern": "low",
+    "why": "Mineral salt used in baking powders and to keep dry powders free-flowing.",
+    "typical_uses": "Crackers, cakes, milk powders",
+    "source": "EFSA / FSSAI"
+  },
+  "E385": {
+    "name": "Calcium disodium EDTA",
+    "function": "Preservative / Sequestrant",
+    "concern": "low",
+    "why": "Binds trace metals so dressings and canned foods keep their colour and flavour.",
+    "typical_uses": "Mayonnaise, sandwich spreads, canned beans",
+    "source": "EFSA / JECFA"
+  },
+  "E401": {
+    "name": "Sodium alginate",
+    "function": "Thickener / Gelling agent",
+    "concern": "none",
+    "why": "Natural soluble fibre extracted from brown seaweed.",
+    "typical_uses": "Ice cream, fruit fillings, sauces",
+    "source": "EFSA / FSSAI"
+  },
+  "E406": {
+    "name": "Agar",
+    "function": "Gelling agent",
+    "concern": "none",
+    "why": "Plant-based jelly fibre extracted from red seaweed.",
+    "typical_uses": "Jellies, vegetarian desserts, yogurts",
+    "source": "EFSA / FSSAI"
+  },
+  "E407": {
+    "name": "Carrageenan",
+    "function": "Thickener/Emulsifier",
+    "concern": "medium",
+    "note": "Associated with gut mucosal inflammation concerns at high intakes",
+    "why": "Seaweed-derived thickener keeping chocolate milk and creams smooth; sensitive stomachs sometimes report bloating, and EU limits degraded forms.",
+    "typical_uses": "Flavoured milks, ice cream, dairy desserts, plant milks",
+    "source": "EFSA / JECFA",
+    "aliases": ["carrageenan"]
+  },
+  "E410": {
+    "name": "Locust bean gum",
+    "function": "Thickener",
+    "concern": "none",
+    "why": "Soluble plant fibre from carob seeds used to give creamy texture.",
+    "typical_uses": "Ice creams, cream cheese, sauces",
+    "source": "EFSA / FSSAI"
+  },
+  "E412": {
+    "name": "Guar gum",
+    "function": "Thickener",
+    "concern": "low",
+    "why": "Plant seed fibre (from cluster beans) used to thicken noodles, sauces, and gluten-free doughs.",
+    "typical_uses": "Instant noodles, ketchups, ice cream, breads",
+    "source": "EFSA / FSSAI",
+    "aliases": ["guar gum"]
+  },
+  "E414": {
+    "name": "Gum arabic (Acacia gum)",
+    "function": "Thickener / Stabilizer",
+    "concern": "none",
+    "why": "Natural tree sap soluble fibre keeping beverage flavours evenly mixed.",
+    "typical_uses": "Soft drinks, candies, fruit gummies",
+    "source": "EFSA / FSSAI"
+  },
+  "E415": {
+    "name": "Xanthan gum",
+    "function": "Thickener",
+    "concern": "low",
+    "why": "Fermented soluble fibre that gives sauces and dressings a smooth body; harmless at normal serving sizes.",
+    "typical_uses": "Dressings, ketchups, gluten-free baking, ice cream",
+    "source": "EFSA / FSSAI",
+    "aliases": ["xanthan gum"]
+  },
+  "E420": {
+    "name": "Sorbitol",
+    "function": "Sweetener / Humectant",
+    "concern": "low",
+    "why": "Sugar alcohol that tastes mildly sweet with fewer calories and keeps moistness; large servings (>10–20g) can cause gas or loose stools.",
+    "typical_uses": "Sugar-free mints, gums, sweets, cakes",
+    "source": "EFSA / FSSAI",
+    "aliases": ["sorbitol"]
+  },
+  "E422": {
+    "name": "Glycerol (Glycerine)",
+    "function": "Humectant",
+    "concern": "low",
+    "why": "Sweetish syrupy moisturizer keeping snack bars and cakes soft; can come from plant or animal fats.",
+    "typical_uses": "Protein bars, soft cookies, fondants",
+    "source": "EFSA / FSSAI",
+    "animal_ambiguous": true
+  },
+  "E440": {
+    "name": "Pectin",
+    "function": "Gelling agent",
+    "concern": "none",
+    "why": "Natural fruit fibre found in apples and citrus peels, traditionally used to set jams and thicken yogurt.",
+    "typical_uses": "Jams, fruit yogurts, fruit chews",
+    "source": "EFSA / FSSAI"
+  },
+  "E441": {
+    "name": "Gelatine",
+    "function": "Gelling agent",
+    "concern": "low",
+    "why": "Protein thickener extracted from animal bones and skin — NOT vegetarian.",
+    "typical_uses": "Gummy sweets, marshmallows, jelly desserts",
+    "source": "EFSA / FSSAI",
+    "animal_ambiguous": true
+  },
+  "E450": {
+    "name": "Diphosphates",
+    "function": "Raising agent",
+    "concern": "low",
+    "why": "Baking acid salt helping cakes and snacks rise; contributes to total phosphate intake.",
+    "typical_uses": "Baking powder, cakes, instant noodles, processed cheese",
+    "source": "EFSA / FSSAI"
+  },
+  "E451": {
+    "name": "Triphosphates",
+    "function": "Stabilizer",
+    "concern": "low",
+    "why": "Water-retaining phosphate salt improving springiness in noodles and processed meats.",
+    "typical_uses": "Instant noodles, seafood, processed meats",
+    "source": "EFSA / FSSAI"
+  },
+  "E452": {
+    "name": "Polyphosphates",
+    "function": "Stabilizer / Emulsifier",
+    "concern": "low",
+    "why": "Phosphate binder keeping processed foods uniform and moist.",
+    "typical_uses": "Instant noodles, processed cheese, dairy creamers",
+    "source": "EFSA / FSSAI"
+  },
+  "E460": {
+    "name": "Cellulose",
+    "function": "Anti-caking / Bulking agent",
+    "concern": "none",
+    "why": "Purified insoluble plant fibre that keeps grated cheese from clumping and adds bulk.",
+    "typical_uses": "Shredded cheese, low-calorie foods, tortillas",
+    "source": "EFSA / FSSAI"
+  },
+  "E466": {
+    "name": "Carboxymethylcellulose (CMC)",
+    "function": "Thickener",
+    "concern": "medium",
+    "note": "Gut microbiome disruption observed in controlled studies",
+    "why": "Chemically modified plant cellulose thickener; recent gut studies suggest frequent intake may irritate the gut mucus layer in sensitive individuals.",
+    "typical_uses": "Ice creams, syrups, packaged pastries, sauces",
+    "source": "EFSA / Clinical Microbiome Studies / FSSAI"
+  },
+  "E471": {
+    "name": "Mono- and diglycerides of fatty acids",
+    "function": "Emulsifier",
+    "concern": "medium",
+    "note": "NOVA 4 industrial marker; may derive from plant (palm) or animal fats",
+    "why": "Industrial fat-based emulsifier keeping fats blended and bread soft longer; commonly marks ultra-processed foods and can originate from either plant oils or animal fat unless certified Veg.",
+    "typical_uses": "Biscuits, packaged breads, ice cream, margarines",
+    "source": "EFSA / EU FIC / FSSAI",
+    "animal_ambiguous": true
+  },
+  "E472": {
+    "name": "Esters of mono- and diglycerides",
+    "function": "Emulsifier",
+    "concern": "medium",
+    "note": "Industrial emulsifier group (E472a–f); plant or animal origin possible",
+    "why": "Modified fat emulsifier improving biscuit crunch and loaf volume; an ultra-processed food marker that can use vegetable or animal fatty acids unless labelled Veg.",
+    "typical_uses": "Biscuits, wafers, breads, cake mixes",
+    "source": "EFSA / FSSAI",
+    "animal_ambiguous": true
+  },
+  "E476": {
+    "name": "Polyglycerol polyricinoleate (PGPR)",
+    "function": "Emulsifier",
+    "concern": "low",
+    "why": "Castor-oil-based emulsifier letting manufacturers thin chocolate coatings cleanly with less cocoa butter.",
+    "typical_uses": "Milk chocolates, wafer coatings, spreads",
+    "source": "EFSA / FSSAI"
+  },
+  "E481": {
+    "name": "Sodium stearoyl-2-lactylate",
+    "function": "Emulsifier / Dough conditioner",
+    "concern": "low",
+    "why": "Dough softener keeping packaged bread fluffy; may be plant- or animal-fat derived unless Veg-marked.",
+    "typical_uses": "Packaged breads, buns, biscuits",
+    "source": "EFSA / FSSAI",
+    "animal_ambiguous": true
+  },
+  "E500": {
+    "name": "Sodium carbonates (Baking soda)",
+    "function": "Raising agent",
+    "concern": "none",
+    "why": "Common baking soda / washing soda mineral raising agent making batters and noodles light and airy.",
+    "typical_uses": "Biscuits, cakes, instant noodles, crackers",
+    "source": "EFSA / FSSAI"
+  },
+  "E501": {
+    "name": "Potassium carbonates",
+    "function": "Raising agent / Acidity regulator",
+    "concern": "none",
+    "why": "Traditional alkaline salt (kansui) giving instant noodles their springy bite and neutralising cocoa acidity.",
+    "typical_uses": "Instant noodles, Dutch-processed cocoa",
+    "source": "EFSA / FSSAI"
+  },
+  "E503": {
+    "name": "Ammonium carbonates",
+    "function": "Raising agent",
+    "concern": "none",
+    "why": "Traditional crisp-biscuit leavening salt that evaporates completely during baking, leaving crackers airy.",
+    "typical_uses": "Biscuits, crackers, cookies",
+    "source": "EFSA / FSSAI"
+  },
+  "E504": {
+    "name": "Magnesium carbonates",
+    "function": "Anti-caking / Acidity regulator",
+    "concern": "none",
+    "why": "Mineral powder keeping table salt and seasoning mixes pouring freely.",
+    "typical_uses": "Free-flowing salt, spice blends",
+    "source": "EFSA / FSSAI"
+  },
+  "E508": {
+    "name": "Potassium chloride",
+    "function": "Salt substitute / Gelling helper",
+    "concern": "none",
+    "why": "Mineral salt used in place of sodium salt in seasonings and low-sodium mixes.",
+    "typical_uses": "Seasoning tastemakers, low-sodium snacks",
+    "source": "EFSA / FSSAI"
+  },
+  "E551": {
+    "name": "Silicon dioxide",
+    "function": "Anti-caking agent",
+    "concern": "low",
+    "why": "Purified quartz powder added in tiny amounts so spice and soup powders do not clump in humidity; passes through undigested.",
+    "typical_uses": "Masala mixes, coffee creamers, salted snacks",
+    "source": "EFSA / JECFA / FSSAI"
+  },
+  "E554": {
+    "name": "Sodium aluminosilicate",
+    "function": "Anti-caking agent",
+    "concern": "medium",
+    "why": "Aluminium-containing anti-caking powder; EFSA maintains a strict weekly limit on total dietary aluminium.",
+    "typical_uses": "Salt mixes, powdered creamers, vending drinks",
+    "source": "EFSA (Aluminium TWI) / FSSAI"
+  },
+  "E621": {
+    "name": "Monosodium glutamate (MSG)",
+    "function": "Flavor enhancer",
+    "concern": "low",
+    "note": "Ultra-processed palatability enhancer",
+    "why": "Concentrated savoury (umami) flavour booster; safe for most people at normal food amounts, though it encourages snacking on ultra-processed foods.",
+    "typical_uses": "Instant noodles, chips, savoury seasonings",
+    "source": "JECFA / EFSA / FSSAI",
+    "aliases": ["monosodium glutamate"]
+  },
+  "E627": {
+    "name": "Disodium guanylate",
+    "function": "Flavor enhancer",
+    "concern": "low",
+    "why": "Strong umami enhancer often paired with MSG or salt in tastemakers; high purine source (note if managing gout).",
+    "typical_uses": "Instant noodle masalas, chips, soups",
+    "source": "JECFA / FSSAI"
+  },
+  "E631": {
+    "name": "Disodium inosinate",
+    "function": "Flavor enhancer",
+    "concern": "low",
+    "why": "Umami flavour enhancer used in savoury snacks; can be made from plant fermentation or meat/fish extracts unless Veg-marked.",
+    "typical_uses": "Chips, instant noodles, bouillon cubes",
+    "source": "JECFA / FSSAI",
+    "animal_ambiguous": true
+  },
+  "E635": {
+    "name": "Disodium 5'-ribonucleotides",
+    "function": "Flavor enhancer",
+    "concern": "low",
+    "why": "Blend of E627 and E631 that multiplies savoury flavour; can originate from yeast fermentation or animal/fish extracts unless Veg-marked.",
+    "typical_uses": "Masala noodles, seasoned crisps, soup powders",
+    "source": "JECFA / FSSAI",
+    "animal_ambiguous": true
+  },
+  "E904": {
+    "name": "Shellac",
+    "function": "Glazing agent",
+    "concern": "low",
+    "why": "Natural shiny resin secreted by the lac insect — often not considered strictly vegan/plant-only.",
+    "typical_uses": "Shiny chocolates, dragees, coated candies",
+    "source": "EFSA / FSSAI",
+    "animal_ambiguous": true
+  },
+  "E950": {
+    "name": "Acesulfame K (Ace-K)",
+    "function": "Sweetener",
+    "concern": "low",
+    "why": "Zero-calorie artificial sweetener roughly 200x sweeter than sugar; safe within daily limits, commonly blended in diet colas.",
+    "typical_uses": "Zero-sugar sodas, sugar-free gums",
+    "source": "EFSA / JECFA / FSSAI",
+    "aliases": ["acesulfame k", "acesulfame potassium"]
+  },
+  "E951": {
+    "name": "Aspartame",
+    "function": "Sweetener",
+    "concern": "medium",
+    "note": "IARC Group 2B classification; mandatory PKU warning",
+    "why": "Intense artificial sweetener 200x sweeter than sugar. Safe within generous daily limits, though WHO IARC rates it 'possibly carcinogenic' (limited evidence) and packs carry a PKU warning.",
+    "typical_uses": "Diet colas, tabletop sweeteners, mints",
+    "source": "WHO JECFA / IARC / FSSAI",
+    "aliases": ["aspartame"]
+  },
+  "E952": {
+    "name": "Cyclamate",
+    "function": "Sweetener",
+    "concern": "medium",
+    "why": "Zero-calorie sweetener ~30x sweeter than sugar; still permitted in EU/India within limits but restricted in the US.",
+    "typical_uses": "Diet beverages, canned fruit",
+    "source": "EFSA / JECFA"
+  },
+  "E954": {
+    "name": "Saccharin",
+    "function": "Sweetener",
+    "concern": "low",
+    "why": "Oldest zero-calorie sweetener; clears unchanged through urine and considered safe within regulated daily limits.",
+    "typical_uses": "Tabletop sweeteners, diet drinks",
+    "source": "EFSA / FDA / FSSAI"
+  },
+  "E955": {
+    "name": "Sucralose",
+    "function": "Sweetener",
+    "concern": "low",
+    "why": "Zero-calorie sweetener made from chlorinated sugar (~600x sweeter); don't bake at very high heat and keep zero-sugar drinks occasional.",
+    "typical_uses": "Zero-sugar beverages, protein shakes, jams",
+    "source": "EFSA / JECFA / FSSAI",
+    "aliases": ["sucralose"]
+  },
+  "E960": {
+    "name": "Steviol glycosides (Stevia)",
+    "function": "Sweetener",
+    "concern": "none",
+    "why": "Zero-calorie plant sweetener purified from stevia leaves.",
+    "typical_uses": "Natural-positioned drinks, tabletop sweeteners",
+    "source": "EFSA / JECFA / FSSAI",
+    "aliases": ["steviol glycosides"]
+  },
+  "E965": {
+    "name": "Maltitol",
+    "function": "Sweetener / Sugar alcohol",
+    "concern": "low",
+    "why": "Sugar alcohol (~75–90% as sweet as sugar) made from starch; spikes blood sugar modestly less than table sugar, but eating much (>20–30g) can cause gas or laxative effects.",
+    "typical_uses": "Sugar-free chocolates, protein bars, baked treats",
+    "source": "EFSA / FSSAI",
+    "aliases": ["maltitol"]
+  },
+  "E1100": {
+    "name": "Alpha-amylase",
+    "function": "Flour treatment agent (Enzyme)",
+    "concern": "none",
+    "why": "Baking enzyme that breaks small amounts of starch into yeast food so dough bakes evenly and stays soft.",
+    "typical_uses": "Crackers, packaged breads, cookies",
+    "source": "EFSA / JECFA / FSSAI"
+  },
+  "E1101": {
+    "name": "Proteases (e.g. Papain / Bromelain / Bacterial protease)",
+    "function": "Flour treatment agent (Enzyme)",
+    "concern": "none",
+    "why": "Protein-snipping enzyme added to biscuit flour so crackers and biscuits bake flat and crisp instead of shrinking.",
+    "typical_uses": "Biscuits, crackers, wafer sheets",
+    "source": "EFSA / JECFA / FSSAI"
+  },
+  "E1400": {
+    "name": "Dextrins (Roasted starch)",
+    "function": "Thickener / Stabilizer",
+    "concern": "low",
+    "why": "Partially broken-down starch used as a crisp glaze or powder carrier.",
+    "typical_uses": "Coated nuts, snacks, powdered mixes",
+    "source": "EFSA / FSSAI"
+  },
+  "E1412": {
+    "name": "Distarch phosphate",
+    "function": "Modified starch",
+    "concern": "low",
+    "why": "Chemically treated starch that stays thick through freezing and reheating; a marker of industrial processing.",
+    "typical_uses": "Sauces, pies, microwave meals",
+    "source": "EFSA / FSSAI"
+  },
+  "E1420": {
+    "name": "Acetylated starch",
+    "function": "Modified starch",
+    "concern": "low",
+    "why": "Starch treated for clearer, non-gelled sauces and noodle firmness; marker of ultra-processed food.",
+    "typical_uses": "Instant noodles, gravies, baked fillings",
+    "source": "EFSA / FSSAI"
+  },
+  "E1422": {
+    "name": "Acetylated distarch adipate",
+    "function": "Modified starch",
+    "concern": "low",
+    "why": "Chemically cross-linked starch keeping dressings and yogurt desserts smooth under acid and heat.",
+    "typical_uses": "Fruit yogurts, bottled sauces, mayo",
+    "source": "EFSA / FSSAI"
+  },
+  "E1442": {
+    "name": "Hydroxypropyl distarch phosphate",
+    "function": "Modified starch",
+    "concern": "low",
+    "why": "Modified food starch holding moisture cleanly in shelf-stable sauces and noodles.",
+    "typical_uses": "Sauces, instant noodles, ready meals",
+    "source": "EFSA / FSSAI"
+  },
+  "E1450": {
+    "name": "Starch sodium octenyl succinate",
+    "function": "Modified starch",
+    "concern": "low",
+    "why": "Emulsifying modified starch suspending flavour oils in drinks and powdered mixes.",
+    "typical_uses": "Flavoured beverages, creamers, dry mixes",
+    "source": "EFSA / FSSAI"
+  },
+  "E1520": {
+    "name": "Propylene glycol",
+    "function": "Carrier / Humectant",
+    "concern": "low",
+    "why": "Liquid carrier used to dissolve concentrated food flavourings and colours evenly.",
+    "typical_uses": "Flavoured extracts, icings, soft cakes",
+    "source": "EFSA / JECFA / FSSAI"
+  }
+}

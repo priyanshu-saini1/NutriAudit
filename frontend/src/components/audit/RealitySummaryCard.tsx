@@ -1,139 +1,258 @@
-import { AlertOctagon, AlertTriangle, CheckCircle2 } from 'lucide-react';
+import {
+  AlertTriangle,
+  CheckCircle2,
+  ChevronDown,
+  ChevronUp,
+  HelpCircle,
+  Info,
+  ShieldCheck,
+} from 'lucide-react';
+import { useState } from 'react';
 
-import type { RealitySummary, SeverityLevel, VerdictType } from '@/types/audit';
+import { GlossaryTooltip } from '@/components/ui/GlossaryTooltip';
+import type { NutritionPortions, RealitySummary, VerdictType } from '@/types/audit';
 
 type RealitySummaryCardProps = {
   reality: RealitySummary;
+  portions?: NutritionPortions | null;
 };
 
-const VERDICT_THEME: Record<
-  VerdictType,
-  { badge: string; cardBorder: string; cardBg: string; Icon: typeof AlertOctagon }
+const VERDICT_STYLES: Readonly<
+  Record<
+    VerdictType,
+    {
+      bannerBg: string;
+      bannerBorder: string;
+      badgeBg: string;
+      Icon: typeof CheckCircle2;
+    }
+  >
 > = {
   avoid: {
-    badge: 'bg-[#EF4444] text-white',
-    cardBorder: 'border-red-200',
-    cardBg: 'bg-red-50/40',
-    Icon: AlertOctagon,
-  },
-  limit: {
-    badge: 'bg-[#F59E0B] text-white',
-    cardBorder: 'border-amber-200',
-    cardBg: 'bg-amber-50/40',
+    bannerBg: 'bg-red-50/75',
+    bannerBorder: 'border-red-200',
+    badgeBg: 'bg-[#DC2626] text-white',
     Icon: AlertTriangle,
   },
+  limit: {
+    bannerBg: 'bg-amber-50/75',
+    bannerBorder: 'border-amber-200',
+    badgeBg: 'bg-[#B45309] text-white',
+    Icon: Info,
+  },
   clean: {
-    badge: 'bg-[#22C55E] text-white',
-    cardBorder: 'border-emerald-200',
-    cardBg: 'bg-emerald-50/40',
+    bannerBg: 'bg-emerald-50/75',
+    bannerBorder: 'border-emerald-200',
+    badgeBg: 'bg-[#15803D] text-white',
     Icon: CheckCircle2,
   },
 };
 
-const TSP_COLOR: Record<SeverityLevel, string> = {
-  high: 'text-[#EF4444]',
-  medium: 'text-[#B45309]',
-  none: 'text-[#15803D]',
-};
+export function RealitySummaryCard({ reality, portions }: RealitySummaryCardProps) {
+  const [showBreakdown, setShowBreakdown] = useState(false);
+  const style = VERDICT_STYLES[reality.verdict];
+  const VerdictIcon = style.Icon;
+  const factors = reality.verdict_breakdown ?? [];
+  const servingTsp = portions?.per_serving?.sugar_teaspoons ?? null;
 
-function VegMark({ status, note }: { status: 'veg' | 'non_veg'; note: string | null }) {
-  const isNonVeg = status === 'non_veg';
-  return (
-    <div className="flex flex-col gap-1">
-      <div className="flex items-center gap-2">
-        <span
-          aria-label={isNonVeg ? 'Non-Vegetarian' : 'Vegetarian'}
-          className={`inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-[2px] border-2 bg-white ${
-            isNonVeg ? 'border-[#8B261D]' : 'border-[#15803D]'
-          }`}
-        >
-          {isNonVeg ? (
-            <span className="h-0 w-0 border-x-[5px] border-b-[9px] border-x-transparent border-b-[#8B261D]" />
-          ) : (
-            <span className="h-2.5 w-2.5 rounded-full bg-[#15803D]" />
-          )}
-        </span>
-        <span
-          className={`font-mono text-xs font-bold tracking-wide ${
-            isNonVeg ? 'text-[#8B261D]' : 'text-[#15803D]'
-          }`}
-        >
-          {isNonVeg ? 'NON-VEG' : 'VEG'}
-        </span>
-      </div>
-      {note && <span className="text-[11px] leading-tight text-[#525B6B]">{note}</span>}
-    </div>
-  );
-}
-
-export function RealitySummaryCard({ reality }: RealitySummaryCardProps) {
-  const theme = VERDICT_THEME[reality.verdict];
-  const { Icon } = theme;
+  const sugarColor =
+    reality.sugar_severity === 'high'
+      ? 'text-[#B91C1C]'
+      : reality.sugar_severity === 'medium'
+        ? 'text-[#B45309]'
+        : 'text-[#15803D]';
 
   return (
     <section
-      aria-label="Reality Summary"
-      className={`rounded-md border p-4 ${theme.cardBorder} ${theme.cardBg}`}
+      aria-label="Plain-English product summary"
+      className={`rounded-md border p-4 sm:p-5 ${style.bannerBorder} ${style.bannerBg}`}
     >
-      <div className="grid gap-4 md:grid-cols-12 md:items-center">
-        {/* Verdict Badge + Reason */}
-        <div className="space-y-1.5 md:col-span-5">
+      {/* Top verdict + dietary mark row */}
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+        <div className="space-y-2">
           <div className="flex flex-wrap items-center gap-2">
             <span
-              className={`inline-flex items-center gap-1.5 rounded px-2.5 py-1 font-mono text-xs font-bold uppercase tracking-wider ${theme.badge}`}
+              className={`inline-flex items-center gap-1.5 rounded px-3 py-1 text-xs font-bold uppercase tracking-wider ${style.badgeBg}`}
             >
-              <Icon className="h-3.5 w-3.5" aria-hidden="true" />
+              <VerdictIcon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
               {reality.verdict_label}
             </span>
           </div>
-          <p className="text-xs font-medium text-[#282B42]">{reality.verdict_reason}</p>
+
+          {reality.plain_summary ? (
+            <p className="text-base leading-relaxed font-medium text-[#1E2235]">
+              {reality.plain_summary}
+            </p>
+          ) : (
+            <p className="text-base leading-relaxed font-medium text-[#1E2235]">
+              {reality.verdict_reason}
+            </p>
+          )}
         </div>
 
-        {/* Sugar Teaspoon Count */}
-        <div className="border-t border-[#E5E7EB] pt-3 md:col-span-2 md:border-l md:border-t-0 md:pl-4 md:pt-0">
-          <span className="block text-[10px] font-bold uppercase tracking-wider text-[#525B6B]">
-            Sugar / {reality.unit_basis}
-          </span>
-          <div className="mt-0.5 flex items-baseline gap-1 font-mono tabular-nums">
-            <span className={`text-xl font-bold ${TSP_COLOR[reality.sugar_severity]}`}>
-              {reality.sugar_teaspoons !== null ? `${reality.sugar_teaspoons.toFixed(1)}` : '—'}
+        {/* Tri-state FSSAI dietary symbol */}
+        <div className="shrink-0 rounded-md border border-[#E5E7EB] bg-white p-3 sm:max-w-[230px]">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs font-bold uppercase tracking-wide text-[#475063]">
+              Dietary Mark
             </span>
-            {reality.sugar_teaspoons !== null && (
-              <span className="text-xs font-semibold text-[#282B42]">tsp</span>
-            )}
+            <GlossaryTooltip termKey="dietary_mark" />
           </div>
-          <span className="block text-[10px] text-[#525B6B]">1 tsp = 4 g sugar</span>
+
+          {reality.veg_status === 'non_veg' ? (
+            <div
+              aria-label="Non-Vegetarian"
+              className="mt-1 flex items-center gap-2 text-sm font-bold text-[#B91C1C]"
+            >
+              <span className="flex h-4 w-4 shrink-0 items-center justify-center rounded-xs border-2 border-[#B91C1C] bg-white">
+                <span className="h-0 w-0 border-x-[4px] border-b-[7px] border-x-transparent border-b-[#B91C1C]" />
+              </span>
+              NON-VEG
+            </div>
+          ) : reality.veg_status === 'ambiguous' ? (
+            <div
+              aria-label="Check pack symbol — possible animal-derived additive"
+              className="mt-1 flex items-center gap-2 text-sm font-bold text-[#B45309]"
+            >
+              <HelpCircle className="h-4 w-4 shrink-0 text-[#B45309]" aria-hidden="true" />
+              Check pack symbol
+            </div>
+          ) : (
+            <div
+              aria-label="Vegetarian"
+              className="mt-1 flex items-center gap-2 text-sm font-bold text-[#15803D]"
+            >
+              <span className="flex h-4 w-4 shrink-0 items-center justify-center rounded-xs border-2 border-[#15803D] bg-white">
+                <span className="h-2 w-2 rounded-full bg-[#15803D]" />
+              </span>
+              VEG
+            </div>
+          )}
+
+          {reality.veg_note && (
+            <p className="mt-1 text-xs leading-snug text-[#475063]">{reality.veg_note}</p>
+          )}
+        </div>
+      </div>
+
+      {/* Category context callout (e.g. infant formula, cooking fat, dry supplement) */}
+      {reality.category_note && (
+        <div className="mt-3 flex items-start gap-2 rounded-md border border-[#D1D5DB] bg-white px-3.5 py-2.5 text-sm text-[#282B42]">
+          <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#282B42]" aria-hidden="true" />
+          <span>{reality.category_note}</span>
+        </div>
+      )}
+
+      {/* Key numbers strip: Sugar tsp + Top 3 main ingredients */}
+      <div className="mt-4 grid gap-4 border-t border-black/10 pt-4 sm:grid-cols-12">
+        <div className="sm:col-span-5">
+          <p className="text-xs font-bold uppercase tracking-wider text-[#475063]">
+            Sugar / {reality.unit_basis}
+          </p>
+          {reality.sugar_teaspoons !== null ? (
+            <div className="mt-1 flex flex-wrap items-baseline gap-x-2 gap-y-1">
+              <span className={`font-display text-2xl font-bold tabular-nums ${sugarColor}`}>
+                {reality.sugar_teaspoons.toFixed(1)}
+              </span>
+              <span className="text-sm font-medium text-[#282B42]">teaspoons sugar</span>
+              {servingTsp !== null && portions?.per_serving && (
+                <span className="w-full text-sm text-[#475063]">
+                  About <strong className="text-[#282B42]">{servingTsp.toFixed(1)} tsp</strong> per{' '}
+                  {portions.serving_size_label ?? 'serving'}
+                </span>
+              )}
+              <span className="w-full text-xs text-[#475063]">1 level teaspoon ≈ 4g sugar</span>
+            </div>
+          ) : (
+            <p className="mt-1 text-base text-[#475063]">Not listed on pack record</p>
+          )}
         </div>
 
-        {/* Top 3 Ingredients by Weight */}
-        <div className="border-t border-[#E5E7EB] pt-3 md:col-span-3 md:border-l md:border-t-0 md:pl-4 md:pt-0">
-          <span className="block text-[10px] font-bold uppercase tracking-wider text-[#525B6B]">
-            Top 3 Ingredients (By Weight)
-          </span>
+        <div className="sm:col-span-7">
+          <p className="text-xs font-bold uppercase tracking-wider text-[#475063]">
+            Main Ingredients (Most to Least)
+          </p>
           {reality.top_ingredients.length > 0 ? (
-            <ol className="mt-1 space-y-0.5 text-xs text-[#282B42]">
-              {reality.top_ingredients.map((item, idx) => (
-                <li key={`${idx}-${item}`} className="flex items-baseline gap-1.5">
-                  <span className="shrink-0 font-mono text-[10px] font-bold text-[#6B7280]">
-                    {idx + 1}.
-                  </span>
-                  <span className="min-w-0 break-words font-medium leading-snug">{item}</span>
+            <ol className="mt-1.5 space-y-1 text-base text-[#282B42]">
+              {reality.top_ingredients.map((ing, idx) => (
+                <li key={`${idx}-${ing}`} className="flex items-baseline gap-2">
+                  <span className="font-mono text-xs font-bold text-[#475063]">{idx + 1}.</span>
+                  <span className="font-medium leading-snug">{ing}</span>
                 </li>
               ))}
             </ol>
           ) : (
-            <span className="mt-1 block text-xs text-[#525B6B]">Unavailable</span>
+            <p className="mt-1.5 text-base text-[#475063]">Ingredient list unavailable</p>
           )}
         </div>
-
-        {/* FSSAI Veg / Non-Veg Mark */}
-        <div className="border-t border-[#E5E7EB] pt-3 md:col-span-2 md:border-l md:border-t-0 md:pl-4 md:pt-0">
-          <span className="mb-1 block text-[10px] font-bold uppercase tracking-wider text-[#525B6B]">
-            Dietary Mark
-          </span>
-          <VegMark status={reality.veg_status} note={reality.veg_note} />
-        </div>
       </div>
+
+      {/* Positive highlights if present */}
+      {reality.positive_notes && reality.positive_notes.length > 0 && (
+        <div className="mt-3 flex flex-wrap gap-2 border-t border-black/10 pt-3">
+          {reality.positive_notes.map((note) => (
+            <span
+              key={note}
+              className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-white px-3 py-1 text-xs font-semibold text-emerald-900"
+            >
+              <ShieldCheck className="h-3.5 w-3.5 text-emerald-700" aria-hidden="true" />
+              {note}
+            </span>
+          ))}
+        </div>
+      )}
+
+      {/* Expandable "Why this rating?" breakdown */}
+      {factors.length > 0 && (
+        <div className="mt-4 border-t border-black/10 pt-3">
+          <button
+            type="button"
+            aria-expanded={showBreakdown}
+            onClick={() => setShowBreakdown((prev) => !prev)}
+            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-md border border-[#D1D5DB] bg-white px-3.5 py-2 text-sm font-semibold text-[#282B42] transition-colors hover:bg-[#F8F9FA]"
+          >
+            {showBreakdown ? (
+              <ChevronUp className="h-4 w-4" aria-hidden="true" />
+            ) : (
+              <ChevronDown className="h-4 w-4" aria-hidden="true" />
+            )}
+            Why this rating? ({factors.length} factors)
+          </button>
+
+          {showBreakdown && (
+            <div className="mt-3 space-y-2.5">
+              {factors.map((factor) => {
+                const badgeCls =
+                  factor.severity === 'high'
+                    ? 'bg-red-100 text-red-900'
+                    : factor.severity === 'medium'
+                      ? 'bg-amber-100 text-amber-900'
+                      : factor.severity === 'positive'
+                        ? 'bg-emerald-100 text-emerald-900'
+                        : 'bg-slate-100 text-slate-800';
+                return (
+                  <div
+                    key={factor.label}
+                    className="rounded-md border border-[#E5E7EB] bg-white p-3 text-sm"
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="font-semibold text-[#282B42]">{factor.label}</span>
+                      <span className={`rounded px-2 py-0.5 font-mono text-xs font-semibold ${badgeCls}`}>
+                        {factor.observed}
+                      </span>
+                    </div>
+                    <p className="mt-1 text-sm text-[#475063]">{factor.impact}</p>
+                    <div className="mt-1.5 flex flex-wrap justify-between gap-2 text-xs text-[#525B6B]">
+                      <span>Rule: {factor.threshold}</span>
+                      <span>Source: {factor.source}</span>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      )}
     </section>
   );
 }

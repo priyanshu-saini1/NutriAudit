@@ -1,48 +1,151 @@
-import { AlertCircle, ArrowLeft, CheckCircle2, FileText, Package } from 'lucide-react';
-import { Link, useParams } from 'react-router-dom';
+import {
+  AlertCircle,
+  AlertTriangle,
+  ArrowLeft,
+  CheckCircle2,
+  ChevronDown,
+  FileEdit,
+  FileText,
+  Package,
+} from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { Link, useLocation, useParams } from 'react-router-dom';
 
-import { AdditiveRow } from '@/components/audit/AdditiveRow';
+import { AdditivesCard } from '@/components/audit/AdditivesCard';
 import { AllergenChip } from '@/components/audit/AllergenChip';
-import { ClaimFlag } from '@/components/audit/ClaimFlag';
+import { BetterAlternativesCard } from '@/components/audit/BetterAlternativesCard';
+import { ClaimAuditCard } from '@/components/audit/ClaimAuditCard';
 import { NOVABadge } from '@/components/audit/NOVABadge';
-import { NutrientBar } from '@/components/audit/NutrientBar';
+import { NutritionProfileCard } from '@/components/audit/NutritionProfileCard';
 import { RealitySummaryCard } from '@/components/audit/RealitySummaryCard';
 import { SugarAliasAlert } from '@/components/audit/SugarAliasAlert';
+import { ManualAuditModal } from '@/components/scanner/ManualAuditModal';
 import { useAudit } from '@/hooks/useAudit';
 import { ApiError } from '@/lib/api';
-import { BARCODE_PATTERN, RDA_2000_KCAL } from '@/lib/constants';
+import { BARCODE_PATTERN } from '@/lib/constants';
+import { saveRecentScan } from '@/lib/recentScans';
+import type { AuditResult } from '@/types/audit';
+
+type ManualLocationState = {
+  manualAudit?: AuditResult;
+} | null;
 
 export function AuditPage() {
   const { barcode = '' } = useParams<{ barcode: string }>();
-  const isValidBarcode = BARCODE_PATTERN.test(barcode);
-  const { data, isLoading, isError, error } = useAudit(barcode);
+  const location = useLocation();
+  const stateData = (location.state as ManualLocationState)?.manualAudit;
 
-  if (!isValidBarcode) {
+  const isManualRoute = location.pathname === '/audit/manual' || barcode === 'manual';
+  const [overrideEntry, setOverrideEntry] = useState<{ key: string; data: AuditResult } | null>(
+    null,
+  );
+  const [manualModalOpen, setManualModalOpen] = useState(false);
+
+  const isValidBarcode = isManualRoute || BARCODE_PATTERN.test(barcode);
+  const query = useAudit(isManualRoute ? '' : barcode);
+  const manualOverride =
+    overrideEntry && overrideEntry.key === `${location.key}:${barcode}`
+      ? overrideEntry.data
+      : undefined;
+  const setManualOverride = (result: AuditResult) => {
+    setOverrideEntry({ key: `${location.key}:${barcode}`, data: result });
+  };
+  const data = manualOverride ?? (isManualRoute ? stateData : query.data);
+
+  useEffect(() => {
+    if (data && data.product.barcode !== 'manual') {
+      saveRecentScan({
+        barcode: data.product.barcode,
+        productName: data.product.product_name,
+        verdict: data.reality.verdict,
+      });
+    }
+  }, [data]);
+
+  const [ingredientsOpen, setIngredientsOpen] = useState(() =>
+    typeof window !== 'undefined' ? window.innerWidth >= 1024 : true,
+  );
+
+  if (isManualRoute && !data) {
     return (
-      <div className="my-auto mx-auto w-full max-w-xl rounded-md border border-red-200 bg-red-50 p-6 sm:p-8">
-        <h1 className="font-display text-lg font-bold text-red-900">Invalid Barcode Format</h1>
-        <p className="mt-1.5 text-xs leading-relaxed text-red-800">
-          Barcodes must contain 8 to 14 numeric digits (EAN-8, EAN-13, or UPC).
+      <div className="my-auto mx-auto w-full max-w-xl rounded-md border border-[#E5E7EB] bg-[#F8F9FA] p-6 sm:p-8">
+        <h1 className="font-display text-xl font-bold text-[#282B42]">
+          Enter Ingredients Manually
+        </h1>
+        <p className="mt-2 text-base text-[#475063]">
+          Copy or type a packet’s ingredients and nutrition facts to check hidden sugars,
+          additives, allergens, and ultra-processing.
         </p>
-        <Link
-          to="/"
-          className="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-[#282B42] underline"
-        >
-          <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-          Back to lookup
-        </Link>
+        <div className="mt-5 flex flex-wrap gap-3">
+          <button
+            type="button"
+            onClick={() => setManualModalOpen(true)}
+            className="inline-flex min-h-[44px] items-center gap-2 rounded-md bg-[#282B42] px-4 py-2 text-sm font-semibold text-white hover:bg-[#363A59]"
+          >
+            <FileEdit className="h-4 w-4" aria-hidden="true" />
+            Open Ingredient Form
+          </button>
+          <Link
+            to="/"
+            className="inline-flex min-h-[44px] items-center gap-2 rounded-md border border-[#D1D5DB] bg-white px-4 py-2 text-sm font-semibold text-[#282B42] hover:bg-[#F3F4F6]"
+          >
+            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+            Back to lookup
+          </Link>
+        </div>
+
+        <ManualAuditModal
+          open={manualModalOpen}
+          onClose={() => setManualModalOpen(false)}
+          onSuccess={(result) => setManualOverride(result)}
+        />
       </div>
     );
   }
 
-  if (isLoading) {
+  if (!isValidBarcode) {
+    return (
+      <div className="my-auto mx-auto w-full max-w-xl rounded-md border border-red-200 bg-red-50 p-6 sm:p-8">
+        <h1 className="font-display text-xl font-bold text-red-950">Barcode Number Incomplete</h1>
+        <p className="mt-2 text-base leading-relaxed text-red-900">
+          Barcodes on food packets have 8 to 14 digits (EAN-8, EAN-13, or UPC). Double-check the
+          numbers under the barcode, or enter the ingredients directly instead.
+        </p>
+        <div className="mt-5 flex flex-wrap gap-3">
+          <Link
+            to="/"
+            className="inline-flex min-h-[44px] items-center gap-2 rounded-md bg-[#282B42] px-4 py-2 text-sm font-semibold text-white hover:bg-[#363A59]"
+          >
+            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+            Try Another Barcode
+          </Link>
+          <button
+            type="button"
+            onClick={() => setManualModalOpen(true)}
+            className="inline-flex min-h-[44px] items-center gap-2 rounded-md border border-[#D1D5DB] bg-white px-4 py-2 text-sm font-semibold text-[#282B42] hover:bg-[#F8F9FA]"
+          >
+            <FileEdit className="h-4 w-4" aria-hidden="true" />
+            Enter Ingredients Manually
+          </button>
+        </div>
+
+        <ManualAuditModal
+          open={manualModalOpen}
+          onClose={() => setManualModalOpen(false)}
+          onSuccess={(result) => setManualOverride(result)}
+        />
+      </div>
+    );
+  }
+
+  if (!isManualRoute && query.isLoading) {
     return (
       <div aria-busy="true" className="space-y-5">
         <div className="h-24 animate-pulse rounded-md border border-[#E5E7EB] bg-[#F8F9FA]" />
-        <div className="h-24 animate-pulse rounded-md border border-[#E5E7EB] bg-[#F8F9FA]" />
+        <div className="h-32 animate-pulse rounded-md border border-[#E5E7EB] bg-[#F8F9FA]" />
         <div className="grid gap-5 lg:grid-cols-12">
           <div className="space-y-4 lg:col-span-5">
-            <div className="h-36 animate-pulse rounded-md border border-[#E5E7EB] bg-[#F8F9FA]" />
+            <div className="h-40 animate-pulse rounded-md border border-[#E5E7EB] bg-[#F8F9FA]" />
             <div className="h-64 animate-pulse rounded-md border border-[#E5E7EB] bg-[#F8F9FA]" />
           </div>
           <div className="space-y-4 lg:col-span-7">
@@ -54,50 +157,108 @@ export function AuditPage() {
     );
   }
 
-  if (isError || !data) {
-    const apiErr = error instanceof ApiError ? error : null;
-    const message =
-      apiErr?.status === 404
-        ? `Barcode ${barcode} was not found in Open Food Facts or the India catalog.`
-        : apiErr?.status === 422
-          ? 'This product record exists in Open Food Facts, but its ingredient list is missing so a clinical audit cannot be completed.'
-          : error instanceof Error
-            ? error.message
-            : 'Could not complete product audit.';
+  if (!data && (query.isError || !isManualRoute)) {
+    const apiErr = query.error instanceof ApiError ? query.error : null;
+    const isNotFound = apiErr?.status === 404;
+    const isMissingData = apiErr?.status === 422;
+
+    const title = isNotFound
+      ? 'Product Not Found in Database'
+      : isMissingData
+        ? 'Pack Ingredients & Nutrition Are Missing'
+        : 'Could Not Load This Check';
+
+    const message = isNotFound
+      ? `We checked our India catalog and Open Food Facts for barcode ${barcode}, but this packet hasn't been added yet.`
+      : isMissingData
+        ? 'This barcode exists in Open Food Facts, but neither its ingredients list nor nutrition panel has been filled in yet.'
+        : query.error instanceof Error
+          ? `Temporary connection issue while checking ${barcode}: ${query.error.message}.`
+          : 'Temporary connection issue while loading this barcode check.';
 
     return (
       <div className="my-auto mx-auto w-full max-w-xl rounded-md border border-[#E5E7EB] bg-[#F8F9FA] p-6 sm:p-8">
         <div className="flex items-start gap-3">
-          <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-[#EF4444]" aria-hidden="true" />
-          <div>
-            <h1 className="font-display text-lg font-bold text-[#282B42]">Audit Cannot Be Completed</h1>
-            <p className="mt-1.5 text-sm text-[#525B6B]">{message}</p>
-            <p className="mt-2 font-mono text-xs text-[#6B7280]">Barcode: {barcode}</p>
-            <Link
-              to="/"
-              className="mt-4 inline-flex items-center gap-1.5 rounded-md bg-[#282B42] px-4 py-2 text-xs font-medium text-white hover:bg-[#363A59]"
-            >
-              <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-              Scan or Enter Another Barcode
-            </Link>
+          <AlertCircle className="mt-0.5 h-6 w-6 shrink-0 text-[#DC2626]" aria-hidden="true" />
+          <div className="space-y-3">
+            <h1 className="font-display text-xl font-bold text-[#282B42]">{title}</h1>
+            <p className="text-base leading-relaxed text-[#475063]">{message}</p>
+            {barcode && (
+              <p className="font-mono text-sm text-[#475063]">Barcode: {barcode}</p>
+            )}
+
+            <div className="flex flex-col gap-2.5 pt-2 sm:flex-row">
+              <button
+                type="button"
+                onClick={() => setManualModalOpen(true)}
+                className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-md bg-[#282B42] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#363A59]"
+              >
+                <FileEdit className="h-4 w-4" aria-hidden="true" />
+                Enter Ingredients from Pack
+              </button>
+              <Link
+                to="/"
+                className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-md border border-[#D1D5DB] bg-white px-4 py-2.5 text-sm font-semibold text-[#282B42] hover:bg-[#F3F4F6]"
+              >
+                <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+                Try Another Barcode
+              </Link>
+            </div>
           </div>
         </div>
+
+        <ManualAuditModal
+          open={manualModalOpen}
+          onClose={() => setManualModalOpen(false)}
+          initialBarcode={barcode}
+          onSuccess={(result) => setManualOverride(result)}
+        />
       </div>
     );
   }
 
-  const { product, reality, nova, sugars, additives, allergens, macros, claims } = data;
+  if (!data) return null;
+
+  const {
+    product,
+    reality,
+    nova,
+    sugars,
+    additives,
+    additive_summary,
+    allergens,
+    may_contain_allergens = [],
+    macros,
+    portions,
+    claims,
+    claim_audit_status,
+    data_quality,
+    better_alternatives = [],
+  } = data;
+
+  const hasWarnings = Boolean(data_quality && data_quality.warnings.length > 0);
+  const servingLabel = portions?.serving_size_label;
+  const packLabel = portions?.package_size_label;
 
   return (
     <div className="space-y-5">
-      <div>
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <Link
           to="/"
-          className="inline-flex items-center gap-1.5 text-xs font-medium text-[#525B6B] hover:text-[#282B42]"
+          className="inline-flex min-h-[44px] items-center gap-2 rounded-md px-2 text-sm font-semibold text-[#475063] hover:bg-[#F3F4F6] hover:text-[#282B42]"
         >
-          <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-          New product audit
+          <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+          Check another product
         </Link>
+
+        <button
+          type="button"
+          onClick={() => setManualModalOpen(true)}
+          className="inline-flex min-h-[44px] items-center gap-1.5 rounded-md border border-[#D1D5DB] bg-white px-3 py-2 text-xs font-semibold text-[#282B42] hover:border-[#282B42]"
+        >
+          <FileEdit className="h-3.5 w-3.5" aria-hidden="true" />
+          Edit / Test Custom Ingredients
+        </button>
       </div>
 
       {/* Product Header */}
@@ -110,190 +271,186 @@ export function AuditPage() {
               className="h-16 w-16 shrink-0 rounded border border-[#E5E7EB] bg-white object-contain p-1"
             />
           ) : (
-            <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded border border-[#E5E7EB] bg-white text-[#9CA3AF]">
+            <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded border border-[#E5E7EB] bg-white text-[#6B7280]">
               <Package className="h-6 w-6" aria-hidden="true" />
             </div>
           )}
           <div>
-            <h1 className="font-display text-lg font-bold leading-snug text-[#282B42] sm:text-xl">
+            <h1 className="font-display text-xl font-bold leading-snug text-[#282B42] sm:text-2xl">
               {product.product_name}
             </h1>
-            <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[#525B6B]">
+            <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-[#475063]">
               {product.brands && (
                 <span className="font-semibold text-[#282B42]">{product.brands}</span>
               )}
-              <span className="font-mono tabular-nums">{product.barcode}</span>
+              {product.barcode !== 'manual' && (
+                <span className="font-mono text-xs tabular-nums">{product.barcode}</span>
+              )}
+              {servingLabel && <span>Serving: {servingLabel}</span>}
+              {packLabel && <span>Pack: {packLabel}</span>}
             </div>
           </div>
         </div>
       </header>
 
-      {/* Top Reality Summary Card */}
-      <RealitySummaryCard reality={reality} />
+      {/* Partial data or crowd-sourced anomaly notice */}
+      {hasWarnings && data_quality && (
+        <aside
+          aria-label="Data quality warnings"
+          className="flex flex-col justify-between gap-3 rounded-md border border-amber-300 bg-amber-50 p-4 sm:flex-row sm:items-center"
+        >
+          <div className="flex items-start gap-2.5 text-sm text-amber-950">
+            <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-[#B45309]" aria-hidden="true" />
+            <div>
+              <p className="font-bold">
+                {data_quality.is_partial ? 'Partial Label Data' : 'Check Against Physical Pack'}
+              </p>
+              <ul className="mt-1 list-disc space-y-0.5 pl-4 text-sm text-amber-900">
+                {data_quality.warnings.map((w) => (
+                  <li key={w}>{w}</li>
+                ))}
+              </ul>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => setManualModalOpen(true)}
+            className="inline-flex min-h-[44px] shrink-0 items-center justify-center gap-1.5 rounded-md border border-amber-400 bg-white px-3.5 py-2 text-xs font-bold text-[#282B42] hover:bg-amber-100/50"
+          >
+            <FileEdit className="h-3.5 w-3.5" aria-hidden="true" />
+            Fill Missing Info
+          </button>
+        </aside>
+      )}
+
+      {/* Top Plain-English Verdict & Summary */}
+      <RealitySummaryCard reality={reality} portions={portions} />
 
       {/* Main 2-column audit grid */}
       <div className="grid gap-6 lg:grid-cols-12">
-        {/* Left column: NOVA + Nutrition Profile (unified colors + 100ml/100g) + Ingredients */}
+        {/* Left column: NOVA + Portions & Nutrition Profile + Collapsible Ingredient List */}
         <div className="space-y-5 lg:col-span-5">
-          <NOVABadge nova={nova} />
+          <NOVABadge nova={nova} confidenceTier={data_quality?.confidence_tier} />
 
-          <section className="space-y-4 rounded-md border border-[#E5E7EB] bg-white p-4">
-            <div className="flex items-baseline justify-between">
-              <h3 className="text-xs font-bold uppercase tracking-wider text-[#525B6B]">
-                Nutrition Profile (per {reality.unit_basis})
-              </h3>
-              <span className="font-mono text-[11px] text-[#525B6B]">% of 2000 kcal RDA</span>
-            </div>
+          <NutritionProfileCard macros={macros} reality={reality} portions={portions} />
 
-            <div className="space-y-3">
-              <NutrientBar
-                label="Energy"
-                value={macros.energy_kcal}
-                unit="kcal"
-                rdaReference={RDA_2000_KCAL.energy_kcal}
+          {/* Progressive disclosure for dense raw ingredient text on mobile */}
+          <section className="rounded-md border border-[#E5E7EB] bg-[#F8F9FA]">
+            <button
+              type="button"
+              aria-expanded={ingredientsOpen}
+              onClick={() => setIngredientsOpen((prev) => !prev)}
+              className="flex min-h-[44px] w-full items-center justify-between gap-2 px-4 py-3 text-left"
+            >
+              <span className="flex items-center gap-2 text-sm font-bold uppercase tracking-wider text-[#475063]">
+                <FileText className="h-4 w-4" aria-hidden="true" />
+                Full Declared Ingredient List
+              </span>
+              <ChevronDown
+                className={`h-4 w-4 text-[#475063] transition-transform ${
+                  ingredientsOpen ? 'rotate-180' : ''
+                }`}
+                aria-hidden="true"
               />
-              <NutrientBar
-                label="Total Fat"
-                value={macros.fat_g}
-                unit="g"
-                rdaReference={RDA_2000_KCAL.fat_g}
-                concern={reality.fat_severity}
-              />
-              <NutrientBar
-                label="Saturated Fat"
-                value={macros.saturated_fat_g}
-                unit="g"
-                rdaReference={RDA_2000_KCAL.saturated_fat_g}
-                concern={reality.sat_fat_severity}
-              />
-              <NutrientBar
-                label="Total Sugars"
-                value={macros.sugars_g}
-                unit="g"
-                rdaReference={RDA_2000_KCAL.sugars_g}
-                concern={reality.sugar_severity}
-              />
-              <NutrientBar
-                label="Dietary Fiber"
-                value={macros.fiber_g}
-                unit="g"
-                rdaReference={RDA_2000_KCAL.fiber_g}
-              />
-              <NutrientBar
-                label="Protein"
-                value={macros.proteins_g}
-                unit="g"
-                rdaReference={RDA_2000_KCAL.proteins_g}
-              />
-              <NutrientBar
-                label="Sodium (derived)"
-                value={macros.sodium_mg}
-                unit="mg"
-                rdaReference={RDA_2000_KCAL.sodium_mg}
-                concern={reality.sodium_severity}
-              />
-            </div>
-          </section>
-
-          <section className="rounded-md border border-[#E5E7EB] bg-[#F8F9FA] p-4">
-            <div className="flex items-center gap-2">
-              <FileText className="h-4 w-4 text-[#525B6B]" aria-hidden="true" />
-              <h3 className="text-xs font-bold uppercase tracking-wider text-[#525B6B]">
-                Declared Ingredient List
-              </h3>
-            </div>
-            <p className="mt-2.5 text-xs leading-relaxed text-[#282B42]">
-              {product.ingredients_text}
-            </p>
+            </button>
+            {ingredientsOpen && (
+              <div className="border-t border-[#E5E7EB] px-4 py-3">
+                <p className="text-base leading-relaxed text-[#282B42] sm:text-sm">
+                  {product.ingredients_text || 'Ingredient list not provided on this record.'}
+                </p>
+              </div>
+            )}
           </section>
         </div>
 
-        {/* Right column: Conditional Claims + Sugars + Additives + Compact Allergens */}
+        {/* Right column: Claim Audit + Sugars + Additives + Allergens */}
         <div className="space-y-5 lg:col-span-7">
-          {claims.length > 0 && (
-            <section className="rounded-md border border-[#E5E7EB] bg-white p-4">
-              <h3 className="text-xs font-bold uppercase tracking-wider text-[#525B6B]">
-                Front-of-Pack Claim Audit
-              </h3>
-              <div className="mt-3 space-y-2.5">
-                {claims.map((claim) => (
-                  <ClaimFlag key={claim.claim} item={claim} />
-                ))}
-              </div>
-            </section>
-          )}
+          <ClaimAuditCard claims={claims} status={claim_audit_status} />
 
           <SugarAliasAlert
             sugars={sugars}
             unitBasis={reality.unit_basis}
             sugarSeverity={reality.sugar_severity}
+            portions={portions}
           />
 
-          <section className="rounded-md border border-[#E5E7EB] bg-white p-4">
-            <div className="flex items-center justify-between">
-              <h3 className="text-xs font-bold uppercase tracking-wider text-[#525B6B]">
-                INS &amp; E-Number Chemical Additives
-              </h3>
-              <span className="font-mono text-xs font-semibold tabular-nums text-[#282B42]">
-                {additives.length} detected
-              </span>
-            </div>
+          <AdditivesCard additives={additives} summary={additive_summary} />
 
-            {additives.length > 0 ? (
-              <div className="mt-3 overflow-x-auto">
-                <table className="w-full text-left">
-                  <thead>
-                    <tr className="text-[11px] font-semibold uppercase tracking-wide text-[#6B7280]">
-                      <th className="pb-2 pr-3">Code</th>
-                      <th className="pb-2 pr-3">Additive &amp; Function</th>
-                      <th className="pb-2 text-right">Assessment</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {additives.map((entry) => (
-                      <AdditiveRow key={entry.ins} additive={entry} />
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            ) : (
-              <p className="mt-2.5 text-xs text-[#525B6B]">
-                No regulated INS or E-number chemical additives matched in the declared ingredient
-                list.
-              </p>
-            )}
-          </section>
-
-          {/* Allergens: 1-line collapsed strip when 0 flagged; only flagged chips when > 0 */}
-          {allergens.length === 0 ? (
-            <section className="flex items-center justify-between rounded-md border border-[#E5E7EB] bg-[#F8F9FA] px-4 py-2.5 text-xs">
-              <h3 className="font-bold uppercase tracking-wider text-[#525B6B]">
+          {/* Allergens: Confirmed vs May Contain traces */}
+          {allergens.length === 0 && may_contain_allergens.length === 0 ? (
+            <section className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-[#E5E7EB] bg-[#F8F9FA] px-4 py-3 text-sm">
+              <h2 className="font-bold uppercase tracking-wider text-[#475063]">
                 Major Food Allergens (EU 14 + FSSAI)
-              </h3>
-              <span className="inline-flex items-center gap-1.5 font-medium text-[#15803D]">
-                <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
+              </h2>
+              <span className="inline-flex items-center gap-1.5 font-semibold text-[#15803D]">
+                <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
                 None flagged
               </span>
             </section>
           ) : (
-            <section className="rounded-md border border-[#E5E7EB] bg-white p-4">
-              <div className="flex items-center justify-between">
-                <h3 className="text-xs font-bold uppercase tracking-wider text-[#525B6B]">
+            <section
+              aria-label="Food allergens and trace warnings"
+              className="space-y-3 rounded-md border border-[#E5E7EB] bg-white p-4 sm:p-5"
+            >
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h2 className="text-sm font-bold uppercase tracking-wider text-[#475063]">
                   Major Food Allergens (EU 14 + FSSAI)
-                </h3>
+                </h2>
                 <span className="font-mono text-xs font-semibold tabular-nums text-[#B45309]">
-                  {allergens.length} flagged
+                  {allergens.length} confirmed
+                  {may_contain_allergens.length > 0
+                    ? ` · ${may_contain_allergens.length} possible trace`
+                    : ''}
                 </span>
               </div>
-              <div className="mt-3 flex flex-wrap gap-1.5">
-                {allergens.map((allergen) => (
-                  <AllergenChip key={allergen} allergen={allergen} present />
-                ))}
-              </div>
+
+              {allergens.length > 0 && (
+                <div>
+                  <p className="mb-1.5 text-xs font-bold uppercase tracking-wide text-[#475063]">
+                    Contains:
+                  </p>
+                  <div className="flex flex-wrap gap-2">
+                    {allergens.map((allergen) => (
+                      <AllergenChip key={allergen} allergen={allergen} present variant="confirmed" />
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {may_contain_allergens.length > 0 && (
+                <div className="border-t border-[#E5E7EB] pt-2.5">
+                  <p className="mb-1.5 text-xs font-bold uppercase tracking-wide text-[#475063]">
+                    May contain traces (shared facility / equipment warning):
+                  </p>
+                  <div className="flex flex-wrap gap-2">
+                    {may_contain_allergens.map((allergen) => (
+                      <AllergenChip
+                        key={`trace-${allergen}`}
+                        allergen={allergen}
+                        present
+                        variant="may_contain"
+                      />
+                    ))}
+                  </div>
+                </div>
+              )}
             </section>
           )}
         </div>
       </div>
+
+      {/* Category Alternatives (only displayed when >=2 cleaner local matches exist) */}
+      <BetterAlternativesCard alternatives={better_alternatives} />
+
+      <ManualAuditModal
+        open={manualModalOpen}
+        onClose={() => setManualModalOpen(false)}
+        initialBarcode={product.barcode !== 'manual' ? product.barcode : undefined}
+        initialProductName={product.product_name}
+        initialIngredients={product.ingredients_text ?? ''}
+        onSuccess={(result) => setManualOverride(result)}
+      />
     </div>
   );
 }

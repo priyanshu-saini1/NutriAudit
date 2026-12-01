@@ -7,11 +7,13 @@ from __future__ import annotations
 
 import contextlib
 import re
-from typing import Any
+from typing import Any, Literal
 
 from app.ml.additive_detector import detect_additives
 from app.ml.sugar_scanner import scan_sugars
 from app.models.schemas import ClaimResult
+
+ClaimAuditStatus = Literal["checked", "none_detected", "unavailable"]
 
 _CLAIM_SIGNALS: list[tuple[str, re.Pattern[str], set[str]]] = [
     (
@@ -21,7 +23,12 @@ _CLAIM_SIGNALS: list[tuple[str, re.Pattern[str], set[str]]] = [
     ),
     (
         "sugar_free",
-        re.compile(r"\bsugar[\s-]+free|zero\s+sugar\b", re.IGNORECASE),
+        re.compile(
+            r"\bsugar[\s-]+free\b|\bzero\s+sugar\b|\bno\s+sugar\b|"
+            r"\b(?:cola|coke|pepsi|sprite|fanta|thums|soda|drink|beverage)\s+zero\b|"
+            r"\bzero\b(?!\s*(?:trans|fat|cholesterol|preservatives?|additives?|gluten|calories?|kcal|salt|sodium))",
+            re.IGNORECASE,
+        ),
         {"en:sugar-free", "en:zero-sugar"},
     ),
     (
@@ -46,7 +53,10 @@ _CLAIM_SIGNALS: list[tuple[str, re.Pattern[str], set[str]]] = [
     ),
     (
         "low_calorie",
-        re.compile(r"\blow[\s-]+calorie|zero\s+cal", re.IGNORECASE),
+        re.compile(
+            r"\blow[\s-]+calorie|zero\s+cal|\bdiet\s+(?:cola|coke|pepsi|soda|drink)\b",
+            re.IGNORECASE,
+        ),
         {"en:low-calorie"},
     ),
     (
@@ -63,6 +73,21 @@ _CLAIM_SIGNALS: list[tuple[str, re.Pattern[str], set[str]]] = [
         {"en:whole-grain", "en:high-fiber"},
     ),
 ]
+
+
+def compute_claim_audit_status(
+    claims: list[ClaimResult],
+    ingredients_text: str | None,
+    nutriments: dict[str, Any] | None,
+) -> ClaimAuditStatus:
+    """Classify the explicit state for the Front-of-Pack Claim Audit card."""
+    if claims:
+        return "checked"
+    has_ingredients = bool(ingredients_text and len(ingredients_text.strip()) >= 3)
+    has_nutriments = bool(nutriments)
+    if not has_ingredients and not has_nutriments:
+        return "unavailable"
+    return "none_detected"
 
 
 def validate_claims(
@@ -92,9 +117,9 @@ def validate_claims(
     }
 
     results: list[ClaimResult] = []
-    for key in validators:
+    for key, validator in validators.items():
         if key in detected_keys:
-            res = validators[key](nutriments, ingredients_text)
+            res = validator(nutriments, ingredients_text)
             if res is not None:
                 results.append(res)
     return results
@@ -115,14 +140,14 @@ def _check_low_fat(n: dict[str, Any], _: str) -> ClaimResult:
         return ClaimResult(
             claim="Low Fat",
             verdict="UNVERIFIABLE",
-            reason="Fat/100g nutrition data is missing.",
+            reason="Fat per 100g nutrition data is missing, so we cannot verify this claim.",
         )
     threshold = 3.0
     verdict = "TRUE" if fat <= threshold else "FALSE"
     reason = (
-        f"Fat content is {fat:.1f}g/100g — meets ≤{threshold}g/100g low-fat rule."
+        f"Fat content is {fat:.1f}g per 100g — meets the ≤{threshold}g/100g low-fat rule."
         if verdict == "TRUE"
-        else f"Fat content is {fat:.1f}g/100g, exceeding ≤{threshold}g/100g low-fat limit."
+        else f"Fat content is {fat:.1f}g per 100g, exceeding the ≤{threshold}g/100g low-fat limit."
     )
     return ClaimResult(claim="Low Fat", verdict=verdict, reason=reason)
 
@@ -133,14 +158,14 @@ def _check_fat_free(n: dict[str, Any], _: str) -> ClaimResult:
         return ClaimResult(
             claim="Fat Free",
             verdict="UNVERIFIABLE",
-            reason="Fat/100g nutrition data is missing.",
+            reason="Fat per 100g nutrition data is missing, so we cannot verify this claim.",
         )
     threshold = 0.5
     verdict = "TRUE" if fat <= threshold else "FALSE"
     reason = (
-        f"Fat content is {fat:.1f}g/100g — meets ≤{threshold}g/100g limit."
+        f"Fat content is {fat:.1f}g per 100g — meets ≤{threshold}g/100g limit."
         if verdict == "TRUE"
-        else f"Fat content is {fat:.1f}g/100g, exceeding ≤{threshold}g/100g Fat Free limit."
+        else f"Fat content is {fat:.1f}g per 100g, exceeding the ≤{threshold}g/100g Fat Free limit."
     )
     return ClaimResult(claim="Fat Free", verdict=verdict, reason=reason)
 
@@ -148,20 +173,31 @@ def _check_fat_free(n: dict[str, Any], _: str) -> ClaimResult:
 def _check_no_added_sugar(n: dict[str, Any], ingredients_text: str) -> ClaimResult:
     sugar_scan = scan_sugars(ingredients_text, n)
     sugars = sugar_scan.total_g
-    if sugar_scan.aliases_found:
-        listed = ", ".join(sugar_scan.aliases_found[:3])
+    added = [s.term for s in sugar_scan.sources_found if s.term != "lactose"]
+    if sugar_scan.aliases_found and any(a != "lactose" for a in sugar_scan.aliases_found):
+        listed = ", ".join([a for a in sugar_scan.aliases_found if a != "lactose"][:3])
         return ClaimResult(
             claim="No Added Sugar",
             verdict="FALSE",
-            reason=f"Hidden sweetening agents found in ingredients: {listed}.",
+            reason=f"Added sweetening agents found in ingredients: {listed}.",
+        )
+    if sugar_scan.plain_sugars:
+        listed = ", ".join(sugar_scan.plain_sugars[:2])
+        return ClaimResult(
+            claim="No Added Sugar",
+            verdict="FALSE",
+            reason=f"Added sugar listed in ingredients ({listed}).",
         )
     if sugars is None:
         return ClaimResult(
             claim="No Added Sugar",
             verdict="UNVERIFIABLE",
-            reason="Sugars/100g data not available to confirm claim.",
+            reason=(
+                "Sugars per 100g/ml data is missing, so we cannot confirm the nutrition panel "
+                "matches."
+            ),
         )
-    if sugars > 0.5 and re.search(r"\bsugar\b", ingredients_text, re.IGNORECASE):
+    if sugars > 0.5 and added:
         return ClaimResult(
             claim="No Added Sugar",
             verdict="FALSE",
@@ -170,25 +206,61 @@ def _check_no_added_sugar(n: dict[str, Any], ingredients_text: str) -> ClaimResu
     return ClaimResult(
         claim="No Added Sugar",
         verdict="TRUE" if sugars <= 5.0 else "UNVERIFIABLE",
-        reason=f"Total sugars {sugars:.1f}g/100g with no listed sugar aliases.",
+        reason=f"Total sugars {sugars:.1f}g/100g with no listed added sugar ingredients.",
     )
 
 
-def _check_sugar_free(n: dict[str, Any], _: str) -> ClaimResult:
+def _find_sugar_replacements(ingredients_text: str) -> list[str]:
+    if not ingredients_text:
+        return []
+    substitutes: list[str] = []
+    polyol_re = re.compile(r"\b(maltitol|sorbitol|xylitol|erythritol|isomalt|lactitol)\b", re.I)
+    for m in polyol_re.finditer(ingredients_text):
+        substitutes.append(f"{m.group(1).capitalize()} (sugar alcohol)")
+    for additive in detect_additives(ingredients_text):
+        if "sweetener" in additive.function.lower():
+            label = f"{additive.name} ({additive.ins})"
+            if not any(additive.name.split()[0].lower() in s.lower() for s in substitutes):
+                substitutes.append(label)
+    return list(dict.fromkeys(substitutes))[:3]
+
+
+def _check_sugar_free(n: dict[str, Any], ingredients_text: str) -> ClaimResult:
     sugars = _get(n, "sugars_100g")
+    substitutes = _find_sugar_replacements(ingredients_text)
     if sugars is None:
+        sub_note = f" Ingredients use {', '.join(substitutes)}." if substitutes else ""
         return ClaimResult(
             claim="Sugar Free",
             verdict="UNVERIFIABLE",
-            reason="Sugars/100g nutrition data is missing.",
+            reason=(
+                "Sugars per 100g/ml nutrition data is missing, so the claim cannot be verified "
+                f"against label numbers.{sub_note}"
+            ),
         )
     threshold = 0.5
     verdict = "TRUE" if sugars <= threshold else "FALSE"
-    reason = (
-        f"Sugars content is {sugars:.1f}g/100g — meets ≤{threshold}g/100g limit."
-        if verdict == "TRUE"
-        else f"Sugars content is {sugars:.1f}g/100g, exceeding ≤{threshold}g/100g Sugar Free limit."
-    )
+    if verdict == "TRUE":
+        if substitutes:
+            sub_str = ", ".join(substitutes)
+            has_polyol = any("sugar alcohol" in s for s in substitutes)
+            polyol_note = (
+                " Note: sugar alcohols like maltitol still carry calories and can upset "
+                "digestion in large servings."
+                if has_polyol
+                else ""
+            )
+            reason = (
+                f"Sugars are {sugars:.1f}g/100g (meets ≤{threshold}g/100g rule); "
+                f"sweetened with {sub_str}.{polyol_note}"
+            )
+        else:
+            reason = f"Sugars content is {sugars:.1f}g/100g — meets ≤{threshold}g/100g limit."
+    else:
+        reason = (
+            f"Sugars content is {sugars:.1f}g/100g, exceeding the ≤{threshold}g/100g "
+            "Sugar Free limit."
+        )
     return ClaimResult(claim="Sugar Free", verdict=verdict, reason=reason)
 
 
@@ -199,7 +271,7 @@ def _check_high_protein(n: dict[str, Any], _: str) -> ClaimResult:
         return ClaimResult(
             claim="High Protein",
             verdict="UNVERIFIABLE",
-            reason="Protein or calorie values unavailable to compute protein-energy share.",
+            reason="Protein or calorie values are unavailable to verify protein share.",
         )
     pct = (proteins * 4.0 / energy) * 100.0
     threshold = 20.0
@@ -213,14 +285,18 @@ def _check_high_protein(n: dict[str, Any], _: str) -> ClaimResult:
 
 
 def _check_low_sodium(n: dict[str, Any], _: str) -> ClaimResult:
+    sodium_g = _get(n, "sodium_100g")
     salt = _get(n, "salt_100g")
-    if salt is None:
+    if sodium_g is not None:
+        sodium_mg = sodium_g * 1000.0
+    elif salt is not None:
+        sodium_mg = salt * 400.0
+    else:
         return ClaimResult(
             claim="Low Sodium",
             verdict="UNVERIFIABLE",
-            reason="Salt/sodium data unavailable.",
+            reason="Salt/sodium data unavailable to verify claim.",
         )
-    sodium_mg = salt * 400.0
     threshold_mg = 120.0
     verdict = "TRUE" if sodium_mg <= threshold_mg else "FALSE"
     reason = (
@@ -231,13 +307,15 @@ def _check_low_sodium(n: dict[str, Any], _: str) -> ClaimResult:
     return ClaimResult(claim="Low Sodium", verdict=verdict, reason=reason)
 
 
-def _check_low_calorie(n: dict[str, Any], _: str) -> ClaimResult:
+def _check_low_calorie(n: dict[str, Any], ingredients_text: str) -> ClaimResult:
     energy = _get(n, "energy-kcal_100g")
+    substitutes = _find_sugar_replacements(ingredients_text)
     if energy is None:
+        sub_note = f" Sweetened with {', '.join(substitutes)}." if substitutes else ""
         return ClaimResult(
-            claim="Low Calorie",
+            claim="Low Calorie / Diet",
             verdict="UNVERIFIABLE",
-            reason="Energy kcal/100g data unavailable.",
+            reason=f"Energy (kcal) per 100g/ml is missing from the nutrition table.{sub_note}",
         )
     threshold = 40.0
     verdict = "TRUE" if energy <= threshold else "FALSE"
@@ -246,15 +324,15 @@ def _check_low_calorie(n: dict[str, Any], _: str) -> ClaimResult:
         if verdict == "TRUE"
         else f"Energy is {energy:.0f} kcal/100g, exceeding ≤{threshold:.0f} kcal/100g limit."
     )
-    return ClaimResult(claim="Low Calorie", verdict=verdict, reason=reason)
+    return ClaimResult(claim="Low Calorie / Diet", verdict=verdict, reason=reason)
 
 
 def _check_natural(_: dict[str, Any], ingredients_text: str) -> ClaimResult:
-    if not ingredients_text:
+    if not ingredients_text or len(ingredients_text.strip()) < 3:
         return ClaimResult(
             claim="Natural / Pure",
             verdict="UNVERIFIABLE",
-            reason="Ingredients unavailable.",
+            reason="Ingredients unavailable to verify natural claim.",
         )
     additives = detect_additives(ingredients_text)
     synthetic = [a.ins for a in additives if a.concern in {"high", "medium", "low"}]
@@ -267,7 +345,10 @@ def _check_natural(_: dict[str, Any], ingredients_text: str) -> ClaimResult:
     )
     if synthetic or has_art_flavor:
         markers = synthetic[:3] + (["artificial flavour"] if has_art_flavor else [])
-        reason = f"Synthetic ingredients detected despite claim: {', '.join(markers)}."
+        reason = (
+            "Lab-made or industrial ingredients found despite 'natural' claim: "
+            f"{', '.join(markers)}."
+        )
         return ClaimResult(
             claim="Natural / Pure",
             verdict="FALSE",
@@ -276,16 +357,16 @@ def _check_natural(_: dict[str, Any], ingredients_text: str) -> ClaimResult:
     return ClaimResult(
         claim="Natural / Pure",
         verdict="TRUE",
-        reason="No synthetic INS additives or artificial flavouring agents detected.",
+        reason="No synthetic additives or artificial flavouring agents detected.",
     )
 
 
 def _check_whole_grain(_: dict[str, Any], ingredients_text: str) -> ClaimResult:
-    if not ingredients_text:
+    if not ingredients_text or len(ingredients_text.strip()) < 3:
         return ClaimResult(
             claim="Whole Grain / Multigrain",
             verdict="UNVERIFIABLE",
-            reason="Ingredient list unavailable.",
+            reason="Ingredient list unavailable to verify grain content.",
         )
     tokens = [t.strip().lower() for t in ingredients_text.split(",") if t.strip()][:3]
     first_ing = tokens[0] if tokens else ""
@@ -293,7 +374,7 @@ def _check_whole_grain(_: dict[str, Any], ingredients_text: str) -> ClaimResult:
         return ClaimResult(
             claim="Whole Grain / Multigrain",
             verdict="FALSE",
-            reason="Primary ingredient is refined flour (Maida), not whole grain.",
+            reason="Main ingredient (#1 by weight) is refined flour (Maida), not whole grain.",
         )
     whole_grains = ("whole wheat", "wholemeal", "atta", "oats", "millet", "ragi")
     has_whole = any(w in " ".join(tokens) for w in whole_grains)
@@ -301,7 +382,7 @@ def _check_whole_grain(_: dict[str, Any], ingredients_text: str) -> ClaimResult:
         claim="Whole Grain / Multigrain",
         verdict="TRUE" if has_whole else "FALSE",
         reason=(
-            "Whole grain flour appears in the primary ingredient slots."
+            "Whole grain flour appears among the main ingredients."
             if has_whole
             else "No whole grain listed among top 3 ingredients."
         ),

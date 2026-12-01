@@ -39,7 +39,8 @@ def _get_product_limiter() -> AsyncLimiter:
 OFF_PRODUCT_FIELDS = (
     "product_name,product_name_en,brands,ingredients_text,nutriments,"
     "nova_groups,nova_group,allergens_tags,labels_tags,ingredients_analysis_tags,"
-    "image_url,image_front_url,categories_tags,countries_tags,quantity"
+    "serving_size,serving_quantity,image_url,image_front_url,categories_tags,"
+    "countries_tags,quantity"
 )
 
 

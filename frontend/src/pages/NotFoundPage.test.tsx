@@ -5,16 +5,19 @@ import { describe, expect, it } from 'vitest';
 import { NotFoundPage } from '@/pages/NotFoundPage';
 
 describe('NotFoundPage', () => {
-  it('renders 404 guidance with accepted barcode formats and lookup link', () => {
+  it('renders plain-English 404 guidance and back link', () => {
     render(
       <MemoryRouter>
         <NotFoundPage />
       </MemoryRouter>,
     );
 
-    expect(screen.getByText(/404 · Route Not Found/i)).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: /No Audit Report at This Address/i })).toBeInTheDocument();
-    expect(screen.getByText(/EAN-13/i)).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /Return to Barcode Lookup/i })).toHaveAttribute('href', '/');
+    expect(screen.getByText(/Page Not Found/i)).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /We Could Not Find That Page/i })).toBeInTheDocument();
+    expect(screen.getByText(/8–14 digit barcode/i)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /Back to Barcode Lookup/i })).toHaveAttribute(
+      'href',
+      '/',
+    );
   });
 });

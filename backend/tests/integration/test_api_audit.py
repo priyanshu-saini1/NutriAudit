@@ -50,9 +50,9 @@ class TestAuditEndpoint:
         assert resp.status_code == 200
         data = resp.json()
 
-        assert data["schema_version"] == 4
+        assert data["schema_version"] == 5
         assert data["reality"]["unit_basis"] == "100g"
-        assert data["reality"]["veg_status"] == "veg"
+        assert data["reality"]["veg_status"] == "ambiguous"
         assert len(data["reality"]["top_ingredients"]) == 3
         assert data["nova"]["group"] == 4
         assert "maltodextrin" in data["sugars"]["aliases_found"]
@@ -147,7 +147,7 @@ class TestAuditEndpoint:
         resp = await client.post("/api/v1/audit", json={"barcode": "8901491101813"})
         assert resp.status_code == 200
         data = resp.json()
-        assert data["schema_version"] == 4
+        assert data["schema_version"] == 5
         assert data["reality"]["is_beverage"] is False
         assert data["reality"]["unit_basis"] == "100g"
         assert data["reality"]["top_ingredients"] == [

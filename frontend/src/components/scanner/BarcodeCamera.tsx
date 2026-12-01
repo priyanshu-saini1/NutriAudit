@@ -120,9 +120,9 @@ export function BarcodeCamera() {
         {/* Initial / permission state prompt inside viewfinder */}
         {cameraState !== 'active' && (
           <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 p-4 text-center text-white">
-            <Camera className="h-7 w-7 text-white/80" aria-hidden="true" />
-            <p className="max-w-xs text-xs text-white/85">
-              Camera stays off until you explicitly start the viewfinder.
+            <Camera className="h-7 w-7 text-white/85" aria-hidden="true" />
+            <p className="max-w-xs text-sm text-white/90">
+              Camera stays off until you tap below. Scans run privately on your phone.
             </p>
             <button
               type="button"
@@ -130,17 +130,17 @@ export function BarcodeCamera() {
               onClick={() => {
                 void startCamera();
               }}
-              className="inline-flex items-center gap-2 rounded-md bg-white px-4 py-2 text-xs font-semibold text-[#282B42] hover:bg-[#F3F4F6] disabled:opacity-60"
+              className="inline-flex min-h-[44px] items-center gap-2 rounded-md bg-white px-4 py-2 text-sm font-semibold text-[#282B42] hover:bg-[#F3F4F6] disabled:opacity-60"
             >
               {cameraState === 'starting' ? (
                 <>
-                  <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+                  <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
                   Starting Camera…
                 </>
               ) : (
                 <>
-                  <Camera className="h-3.5 w-3.5" aria-hidden="true" />
-                  Enable Live Viewfinder
+                  <Camera className="h-4 w-4" aria-hidden="true" />
+                  Start Camera Viewfinder
                 </>
               )}
             </button>
@@ -157,17 +157,17 @@ export function BarcodeCamera() {
             onClick={() => {
               void handleCaptureAndAudit();
             }}
-            className="inline-flex flex-1 items-center justify-center gap-2 rounded-md bg-[#282B42] px-4 py-2.5 text-sm font-medium text-white hover:bg-[#363A59] disabled:opacity-60"
+            className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-md bg-[#282B42] px-4 py-2 text-sm font-semibold text-white hover:bg-[#363A59] disabled:opacity-60"
           >
             {status === 'decoding' ? (
               <>
                 <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-                Decoding Barcode…
+                Reading Barcode…
               </>
             ) : (
               <>
                 <Camera className="h-4 w-4" aria-hidden="true" />
-                Take Picture &amp; Audit
+                Capture &amp; Check
               </>
             )}
           </button>
@@ -179,17 +179,17 @@ export function BarcodeCamera() {
           accept="image/*"
           capture="environment"
           onChange={handleNativeCapture}
-          aria-label="Capture barcode photo using native rear camera"
+          aria-label="Take a photo of the barcode using phone camera"
           className="sr-only"
         />
         <button
           type="button"
           disabled={status === 'decoding'}
           onClick={() => nativeInputRef.current?.click()}
-          className="inline-flex items-center justify-center gap-2 rounded-md border border-[#D1D5DB] bg-white px-4 py-2.5 text-xs font-semibold text-[#282B42] hover:border-[#282B42] hover:bg-[#F8F9FA]"
+          className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-md border border-[#D1D5DB] bg-white px-4 py-2 text-sm font-semibold text-[#282B42] hover:border-[#282B42] hover:bg-[#F8F9FA]"
         >
           <Smartphone className="h-4 w-4" aria-hidden="true" />
-          Native Rear Camera (Autofocus)
+          Use Phone Camera Photo
         </button>
 
         {cameraState === 'active' && (
@@ -199,9 +199,9 @@ export function BarcodeCamera() {
               stopStream();
               setCameraState('idle');
             }}
-            className="inline-flex items-center justify-center gap-1.5 rounded-md border border-[#E5E7EB] px-3 py-2.5 text-xs font-medium text-[#525B6B] hover:bg-[#F8F9FA]"
+            className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-md border border-[#E5E7EB] px-4 py-2 text-sm font-medium text-[#475063] hover:bg-[#F8F9FA]"
           >
-            <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
+            <RefreshCw className="h-4 w-4" aria-hidden="true" />
             Stop
           </button>
         )}
@@ -210,10 +210,13 @@ export function BarcodeCamera() {
       {(cameraMessage || error) && (
         <div
           role="alert"
-          className="flex items-start gap-2 rounded-md border border-red-200 bg-red-50 px-3 py-2.5 text-xs text-red-800"
+          className="flex items-start gap-2 rounded-md border border-red-200 bg-red-50 px-3.5 py-3 text-sm text-red-900"
         >
           <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-          <span>{error ?? cameraMessage}</span>
+          <span>
+            {error ?? cameraMessage} If camera focus stays blurry on shiny wrappers, switch to{' '}
+            <strong>Enter Code</strong> and type the digits below the bars.
+          </span>
         </div>
       )}
     </div>

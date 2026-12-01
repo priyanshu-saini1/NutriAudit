@@ -1,72 +1,72 @@
-import { ShieldAlert, ShieldCheck } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, Info } from 'lucide-react';
 
-import { NOVA_META } from '@/lib/constants';
-import type { NOVAGroup, NOVAResult } from '@/types/audit';
+import { GlossaryTooltip } from '@/components/ui/GlossaryTooltip';
+import { CONFIDENCE_META, NOVA_META } from '@/lib/constants';
+import type { ConfidenceTier, NOVAResult } from '@/types/audit';
 
 type NOVABadgeProps = {
   nova: NOVAResult;
-  compact?: boolean;
+  confidenceTier?: ConfidenceTier;
 };
 
-export function NOVABadge({ nova, compact = false }: NOVABadgeProps) {
-  const group: NOVAGroup = nova.group;
-  const meta = NOVA_META[group];
+export function NOVABadge({ nova, confidenceTier }: NOVABadgeProps) {
+  const meta = NOVA_META[nova.group];
+  const derivedTier: ConfidenceTier =
+    confidenceTier ??
+    (nova.confidence >= 0.8 ? 'high' : nova.confidence >= 0.5 ? 'medium' : 'low');
+  const confMeta = CONFIDENCE_META[derivedTier];
 
-  if (compact) {
-    return (
-      <span
-        role="status"
-        aria-label={`NOVA Group ${group}: ${nova.label}`}
-        className={`inline-flex items-center gap-1.5 rounded border px-2.5 py-1 font-mono text-xs font-semibold ${meta.badgeBg} ${meta.badgeText} ${meta.borderColor}`}
-      >
-        <span>NOVA {group}</span>
-        <span className="font-sans font-medium">{nova.label}</span>
-      </span>
-    );
-  }
+  const Icon =
+    nova.group === 1 || nova.group === 2
+      ? CheckCircle2
+      : nova.group === 3
+        ? Info
+        : AlertTriangle;
 
   return (
-    <section
+    <div
       role="status"
-      aria-label={`NOVA Group ${group}: ${nova.label}`}
+      aria-label={`NOVA Group ${nova.group}: ${nova.label}`}
       className={`rounded-md border p-4 ${meta.badgeBg} ${meta.borderColor}`}
     >
-      <div className="flex items-start justify-between gap-3">
-        <div className="flex items-start gap-2.5">
-          {group === 4 ? (
-            <ShieldAlert className={`mt-0.5 h-5 w-5 shrink-0 ${meta.badgeText}`} aria-hidden="true" />
-          ) : (
-            <ShieldCheck className={`mt-0.5 h-5 w-5 shrink-0 ${meta.badgeText}`} aria-hidden="true" />
-          )}
-          <div>
-            <h2 className={`font-display text-balance text-sm font-bold tracking-tight ${meta.badgeText}`}>
-              {meta.title}
-            </h2>
-            <p className={`mt-1 text-xs leading-relaxed ${meta.badgeText}`}>{meta.summary}</p>
-          </div>
+      <div className="flex flex-wrap items-start justify-between gap-2">
+        <div className="flex items-center gap-2">
+          <Icon className={`h-5 w-5 shrink-0 ${meta.badgeText}`} aria-hidden="true" />
+          <span className={`font-display text-base font-bold ${meta.badgeText}`}>
+            {meta.title}
+          </span>
+          <GlossaryTooltip termKey="nova" />
         </div>
-        <span className="shrink-0 rounded border border-current/20 bg-white/75 px-2 py-0.5 font-mono text-[11px] font-semibold tabular-nums text-[#282B42]">
-          {Math.round(nova.confidence * 100)}% conf
-        </span>
+
+        <div className="flex items-center gap-1">
+          <span
+            className={`rounded border px-2.5 py-1 text-xs font-semibold ${confMeta.badgeClass}`}
+          >
+            {confMeta.label}
+          </span>
+          <GlossaryTooltip termKey="confidence" />
+        </div>
       </div>
 
+      <p className="mt-1.5 text-base leading-relaxed text-[#282B42]">{meta.summary}</p>
+
       {nova.evidence.length > 0 && (
-        <div className="mt-3 border-t border-current/15 pt-2.5">
-          <span className={`block text-[11px] font-semibold uppercase tracking-wide ${meta.badgeText}`}>
-            Trigger Evidence
+        <div className="mt-3 border-t border-black/10 pt-2.5">
+          <span className="text-xs font-bold uppercase tracking-wider text-[#475063]">
+            Why this processing level:
           </span>
           <div className="mt-1.5 flex flex-wrap gap-1.5">
-            {nova.evidence.map((ev) => (
+            {nova.evidence.map((item) => (
               <span
-                key={ev}
-                className="rounded border border-current/20 bg-white/85 px-2 py-0.5 font-mono text-[11px] font-medium text-[#282B42]"
+                key={item}
+                className="rounded border border-black/15 bg-white px-2.5 py-1 text-xs font-medium text-[#282B42]"
               >
-                {ev}
+                {item}
               </span>
             ))}
           </div>
         </div>
       )}
-    </section>
+    </div>
   );
 }
