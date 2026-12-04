@@ -42,3 +42,7 @@ frontend/dist-ssr/
 
 # Local Vercel CLI link state
 .vercel/
+
+# Local audit / review tool reports (kept on PC only)
+.build-fix/
+.unshite/
